@@ -1037,11 +1037,11 @@ namespace Server.CustomBots
                 $"{(success ? "from" : "on")} {mark.Name} at {place} " +
                 $"({(caught ? "CAUGHT" : "clean")})");
 
-            // Gossip. The victim's story: who did it if they saw, "somebody"
+            // Gossip. The victim's story: who did it if they saw, "누군가"
             // if they did not. A miss nobody noticed is not a story.
             if (success || caught)
             {
-                BotEventJournal.Record("theft", mark.Name, caught ? bot.Name : "somebody",
+                BotEventJournal.Record("theft", mark.Name, caught ? bot.Name : "누군가",
                     mark.Location, mark.Map);
             }
 

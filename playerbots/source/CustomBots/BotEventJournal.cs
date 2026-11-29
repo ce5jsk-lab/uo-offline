@@ -585,15 +585,21 @@ namespace Server.CustomBots
                 if (dest != null)
                 {
                     other = !string.IsNullOrEmpty(dest.Dungeon) ? dest.Dungeon : Humanize(dest);
+                    other = SpokenPlace(other);
                 }
             }
+            // The templates are Korean (Data/PlayerBotChat), so the words the
+            // journal itself puts in a name slot have to be Korean too — "a
+            // red" inside a Korean sentence reads like a form letter. Vowel
+            // endings on purpose: the templates put 가/한테 straight on the
+            // token, the way a Korean name takes it ("누군가가", "레드가").
             if (detail < 2 && !isOwn && actor.Length > 0 && Utility.RandomDouble() < 0.6)
             {
-                actor = Utility.RandomDouble() < 0.5 ? "someone" : "some poor sod";
+                actor = Utility.RandomDouble() < 0.5 ? "누군가" : "어떤 불쌍한 친구";
             }
             if (detail == 0 && (picked.Type == "pk" || picked.Type == "red") && other.Length > 0)
             {
-                other = Utility.RandomDouble() < 0.5 ? "a red" : "some red";
+                other = Utility.RandomDouble() < 0.5 ? "레드" : "어떤 레드";
             }
 
             var templates = _templates[pickedKey];
@@ -639,6 +645,13 @@ namespace Server.CustomBots
         private static string Fill(string template, string actor, string other, string place,
                                    TimeSpan age, int count)
         {
+            // "at {place}" was English grammar; Korean puts its particle
+            // after the noun. The words the world hands back are still the
+            // shard's own names (Britain, Despise) and stay spelled that
+            // way, but the phrasings it invented — "near a dig site", "the
+            // wilderness" — become Korean so the sentence around them holds.
+            place = SpokenPlace(place);
+
             var line = template
                 .Replace("{actor}", actor, StringComparison.Ordinal)
                 .Replace("{other}", other, StringComparison.Ordinal)
@@ -667,17 +680,75 @@ namespace Server.CustomBots
             return line.Trim();
         }
 
+        // Known spots the world names by KIND rather than by name. The rest
+        // of a place string is a proper noun and is left alone.
+        //
+        // "the Britain docks" keeps its town and Koreanises the kind; "near
+        // a dig site" keeps neither, because a dig site has no name to keep.
+        private static string SpokenPlace(string place)
+        {
+            if (string.IsNullOrEmpty(place))
+            {
+                return place;
+            }
+
+            switch (place)
+            {
+                case "the wilderness":
+                case "the wilds":      return "야생";
+                case "a dig site":     return "발굴지";
+                case "the mines":      return "광산";
+                case "the woods":      return "숲";
+                case "the road":       return "길";
+                case "the docks":      return "부두";
+                case "the graveyard":  return "묘지";
+                case "a moongate":     return "문게이트";
+            }
+
+            if (place.StartsWith("near ", StringComparison.Ordinal))
+            {
+                return SpokenPlace(place[5..]) + " 근처";
+            }
+            if (place.StartsWith("outside ", StringComparison.Ordinal))
+            {
+                return SpokenPlace(place[8..]) + " 밖";
+            }
+            if (place.StartsWith("the ", StringComparison.Ordinal))
+            {
+                var rest = place[4..];
+                if (rest.EndsWith(" docks", StringComparison.Ordinal))
+                {
+                    return rest[..^6] + " 부두";
+                }
+                if (rest.EndsWith(" graveyard", StringComparison.Ordinal))
+                {
+                    return rest[..^10] + " 묘지";
+                }
+                if (rest.EndsWith(" moongate", StringComparison.Ordinal))
+                {
+                    return rest[..^9] + " 문게이트";
+                }
+            }
+            return place;
+        }
+
         // A timestamp on every line is what a ticker does. People mostly
         // leave it out, and say it loosely when they do.
+        //
+        // The phrases are Korean because they land mid-sentence in the Korean
+        // templates (Data/PlayerBotChat/Gossip), and an English "just now"
+        // after a Korean clause is the one thing that still read as machine
+        // translation. They sit at the end of a line, so none of them ends in
+        // a particle.
         private static string WhenPhrase(TimeSpan age)
         {
             double roll = Utility.RandomDouble();
             return age switch
             {
-                { TotalMinutes: < 10 } => roll < 0.5 ? "" : "just now",
-                { TotalMinutes: < 45 } => roll < 0.6 ? "" : roll < 0.8 ? "not long ago" : "a bit ago",
-                { TotalHours: < 2 }    => roll < 0.5 ? "" : "earlier",
-                _                      => roll < 0.4 ? "" : roll < 0.7 ? "earlier today" : "a while back",
+                { TotalMinutes: < 10 } => roll < 0.5 ? "" : "방금",
+                { TotalMinutes: < 45 } => roll < 0.6 ? "" : roll < 0.8 ? "조금 전에" : "아까",
+                { TotalHours: < 2 }    => roll < 0.5 ? "" : "아까쯤",
+                _                      => roll < 0.4 ? "" : roll < 0.7 ? "오늘 아침에" : "한참 전에",
             };
         }
 

@@ -120,7 +120,7 @@ namespace Server.CustomBots
                 }
                 else if (Core.Now - _lostSince > GiveUpAfter)
                 {
-                    bot.Say("im lost, heading back");
+                    bot.Say("길 잃었어, 돌아갈게");
                     LeaveGroup(bot, sayGoodbye: false);
                     return;
                 }

@@ -329,7 +329,7 @@ namespace Server.CustomBots
             }
 
             var line = ChatLibrary.PickRandom("guards_call");
-            witness.Say(string.IsNullOrEmpty(line) ? "GUARDS!!" : line);
+            witness.Say(string.IsNullOrEmpty(line) ? "가드!!" : line);
             region.CallGuards(red.Location);
 
             Console.WriteLine(

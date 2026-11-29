@@ -140,5 +140,35 @@ default) and Korean works end to end.
 | `BotGuildChat.cs` | guild rally, what-are-you-doing, yes, hello |
 | `BotAppraisal.cs` | hands Korean item names to the price table |
 
-Output lines are untouched: `Distribution/Data/PlayerBotChat/*.txt` is still
-yours to write.
+Output lines are the other half: `Distribution/Data/PlayerBotChat/*.txt` —
+the chats, the gossip templates — is written in Korean too, in the words
+people used in a Korean shard rather than a translation of the English.
+See [The spoken lines](#the-spoken-lines) below.
+
+## The spoken lines
+
+Everything the bots *say* comes out of `playerbots/data/PlayerBotChat/`: the
+144 category files (`wts`, `lfg`, `combat_actions`, `haggle_*`, …) and the
+34 gossip templates under `Gossip/`. Those files are Korean, and the Latin
+script that is left in them is deliberate:
+
+- **placeholders** — `{actor} {other} {place} {when} {item} {price} {dest}`
+  `{dungeon} {pet} {mat} {count} {name} {short}` — are untouched, only
+  reordered into Korean word order. `{place}`, `{item}` and `{dungeon}` still
+  fill with the shard's own names (`Britain`, `Despise`, `GM halberd`)
+  because that is what the world and the client call them.
+- **`bank_actions.txt`** is UO commands spoken aloud (`bank`, `withdraw 1000`,
+  `balance`) and `BotBanking` reads them, so they stay English.
+- **`wtb.txt`** lines all start with `WTB` — `BotWantAd` picks them by that
+  prefix — and the goods are named so the price table still resolves
+  (`할버드` goes through the alias table to `halberd`).
+- **`shopping.txt`** — `vendor buy` / `vendor sell` are client commands.
+- **`emotes.txt`** — `asdf`, `test`, `qwe`, `..` are on purpose. A mistyped
+  line in a chat window is the human part.
+- **`ghost*.txt`** — half the lines are pre-garbled `OoOoOo`, which is what
+  the client shows the living anyway.
+
+When the world has no name to offer, the code that fills the slot speaks
+Korean too: `BotEventJournal` turns `the wilderness` / `near a dig site` /
+`the Britain docks` into `야생` / `발굴지 근처` / `Britain 부두` and `{when}`
+into `방금`, `아까`, `한참 전에`.
