@@ -13,6 +13,8 @@ Built on [ModernUO](https://github.com/modernuo/ModernUO) and [ClassicUO](https:
 
 Newest first.
 
+- **Bots hold a conversation.** A name, a question, or something said right in a bot's face can now go to a local language model instead of the canned shrug: install [Ollama](https://ollama.com), pull `gemma4:12b`, and talk. Trading, haggling, `WTS`/`WTB`, shops, parties and every other command are still matched first, bots still never answer bots, and with Ollama off it falls back to the old lines without a hitch. `[OllamaChat` shows what it is doing; see [docs/OLLAMA-CHAT.md](docs/OLLAMA-CHAT.md).
+
 - **House spots fill once.** A spot used to get more houses on every restart if it had room. It fills the first time the server sees it now, and restarts leave it alone.
 - **No more disconnects near house spots.** Playing as admin, you could get dropped a few seconds after logging in. The house search moved a hidden test creature over every tile it tried, staff can see hidden creatures, and the flood of updates filled the connection. It no longer moves it around.
 - **Bot houses decay.** Bot houses fall after five days without a visit, like any T2A house. Their owners come home now and then to refresh them, and one who has stayed away too long logs in and goes. A few houses are never lived in and fall on their own.
