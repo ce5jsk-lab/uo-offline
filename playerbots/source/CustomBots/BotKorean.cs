@@ -72,12 +72,26 @@ namespace Server.CustomBots
         // what is left is one continuous string of letters and digits.
         // "얼마예요?" and "얼마 예요" both become "얼마예요", which is what
         // a keyword list can be written against.
+        //
+        // One utterance is read by every bot that hears it, and each of them
+        // asks several keyword lists, so the packing is remembered for the
+        // last line seen. The world runs on one thread, the same string
+        // instance is handed to every listener, and the cache is keyed on
+        // the instance — a miss costs exactly what it always did.
         // -----------------------------------------------------------------
+        [ThreadStatic] private static string _packedFrom;
+        [ThreadStatic] private static string _packed;
+
         public static string Pack(string text)
         {
             if (string.IsNullOrEmpty(text))
             {
                 return "";
+            }
+
+            if (ReferenceEquals(text, _packedFrom))
+            {
+                return _packed;
             }
 
             var sb = new StringBuilder(text.Length);
@@ -91,7 +105,9 @@ namespace Server.CustomBots
                 }
             }
 
-            return sb.ToString();
+            _packedFrom = text;
+            _packed = sb.ToString();
+            return _packed;
         }
 
         // Does the line contain any of these stems, anywhere inside a word?
