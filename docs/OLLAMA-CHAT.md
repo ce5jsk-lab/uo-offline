@@ -8,8 +8,8 @@ This adds a small layer on top: when the canned reply runs out, the line goes to
 language model running on the same PC through [Ollama](https://ollama.com), and the
 bot says what it gets back. Everything else stays exactly as it was.
 
-- Trading, haggling, `WTS`/`WTB`, shop prices, party invites, `lfg`, guild talk and
-  every other system command are matched **before** the model is ever consulted.
+- Trading, haggling, `WTS`/`WTB`, shop prices, party invites, `lfg`, guild group calls
+  and every other system command are matched **before** the model is ever consulted.
 - Only a real player's speech is sent. A bot talking to a bot never is.
 - If Ollama is off, not installed, out of memory or too slow, the bot falls back to
   the same canned line it would have used. Nothing breaks, nobody notices.
@@ -74,6 +74,8 @@ wrong:
 | `think` | `false` | ask the model not to spend its budget on a reasoning trace |
 | `keepAlive` | `"10m"` | how long Ollama keeps the model in VRAM between lines |
 | `logToConsole` | `true` | the `[ollama]` lines |
+| `guildChatCooldownSeconds` | `20` | how long a guild goes quiet after its elder answers in guild chat |
+| `guildSageName` | `""` | pin the guild elder to the bot whose name contains this |
 
 Environment variables override the file for a one-off try:
 `UO_OLLAMA_ENABLED`, `UO_OLLAMA_ENDPOINT`, `UO_OLLAMA_MODEL`, `UO_OLLAMA_TIMEOUT`,
@@ -108,6 +110,72 @@ A 12B model on a gaming PC answers in 1–3 seconds. On a CPU-only machine it ca
 The first request after a long silence is slower than the rest: that is Ollama loading
 the model. `keepAlive` keeps it loaded.
 
+## Guildmates answer differently
+
+A bot that shares a **real guild** with the player talking to it (the same
+`Server.Guilds.Guild`, not just a `[TAG]` name suffix) is not the stranger at the
+bank:
+
+- it answers from 6 tiles further out (range 10 → 16), so it still hears you across
+the bank floor or a dungeon room;
+- its per-bot cooldown is shorter (10s → 4s), because you actually talk to the people
+you play with;
+- it remembers **15 exchanges** instead of 4, for 45 minutes instead of 10, so a
+conversation picks up where it stopped;
+- its prompt says so: same guild, hunted together, old friends, "warm, a little
+teasing, no ceremony".
+
+Nothing else changes — trade, shops, parties and every other command are still
+matched before the model, and with Ollama off a guildmate shrugs exactly like before.
+
+## The guild's elder: one bot answers in guild chat
+
+Guild chat is a channel, and a shard with a hundred guild bots would answer one
+question with twenty lines. So ordinary guild talk — anything the canned branches
+do not claim (a hello, a group call, "what is everyone doing") — goes to the guild's
+owned elder:
+
+- **exactly one bot answers**, and always the same one. `guildSageName` in
+  `config.json` pins it; otherwise a bot named **Jerry** or **제리** is picked,
+  otherwise the most senior **mage** (healer, bard, crafter after that), with the
+  lowest serial settling a tie. Same guild, same sage, across restarts.
+- **once per utterance, then quiet**: `guildChatCooldownSeconds` (20s by default)
+  after an answer, so the channel never becomes a wall of bot text. Other guilds
+  have their own clock.
+- **noise is ignored**: "ㅋㅋ" and "렉" are too short to be worth a 12B model; a
+  question always is.
+- **the answer comes from a note**: `Distribution/Data/OllamaChat/t2a-guide.txt`.
+
+### t2a-guide.txt — what the elder knows
+
+Written on first start with the T2A basics, and then **yours**: the server reads
+the file, never rewrites it. Edit it in any text editor and `[OllamaChat reload`
+(or restart) picks the edit up.
+
+It ships with: the era's rules (skill cap 700, stat cap 225, no power scrolls,
+no necromancy or paladins, no Trammel, no AOS properties on drops), skill training
+routes (taming to Dagger Isle and Delucia, magery/meditation/eval, melee and healing,
+bards, blacksmith/tailor/tinker/carpenter, thief skills), the dungeons with their
+theme, difficulty and entrance, the town moongates, and how the Lost Lands are actually
+reached ("recdu" at the Moonglow mage shop, the Delucia Passage south-west of
+Trinsic, "doracron" at a Serpent Pillar) — plus the period rule that nothing is
+recalled or gated into or out of the Lost Lands.
+
+A local model with no web access invents things about a 1999 shard. Given this
+note, the prompt tells it to answer from the note, say so when the note is silent,
+and never invent a skill, spell, dungeon or place — and to refuse the later-era
+things (power scrolls, necromancy, Trammel, item properties) as not existing here.
+
+### Naming the elder Jerry
+
+There was no way to name a bot, so one was added:
+
+    [SpawnBot mage grandmaster Jerry
+
+spawns a grandmaster mage called Jerry at your feet (the name is checked against
+the live-name registry like every other bot's), recruit it into your guild the
+usual way, and it answers as the guild elder.
+
 ## How it is wired
 
     PlayerBot.OnSpeech
@@ -118,6 +186,14 @@ the model. `keepAlive` keeps it loaded.
            │         └─ HTTP POST → Ollama  (off the world thread)
            │              └─ Core.LoopContext.Post → bot.Say  (back on the world thread)
            └─ Reply("respond_name"/"respond_question"/...)  ← the fallback
+
+    DoSpeech(type = Guild)
+      └─ BotGuildChat.OnSpeech           (delivers to the guild, blocks the echo)
+           ├─ group call / status / "yeah" / hello   ← unchanged, first
+           └─ ordinary talk
+                └─ BotOllamaChat.TryGuildReply   ← one sage, per-guild cooldown
+                     └─ HTTP POST → Ollama (guide in the system prompt)
+                          └─ Core.LoopContext.Post → BotGuildChat.SaySageLine
 
 ModernUO runs the world on one thread, so the request is `async`, the prompt is built
 on the world thread before it goes out, and the answer comes back through

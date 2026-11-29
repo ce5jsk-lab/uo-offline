@@ -10,6 +10,7 @@
 //   [SpawnBot mage              - a Mage, random skill tier
 //   [SpawnBot mage grandmaster  - a Grandmaster Mage
 //   [SpawnBot archer adept      - an Adept Archer
+//   [SpawnBot mage grandmaster Jerry - the same, named Jerry
 //   [SpawnBot                   - lists the valid class / tier names
 //
 // Classes: Warrior, Mage, Fencer, Archer, Tamer, Crafter, Healer,
@@ -35,10 +36,10 @@ namespace Server.CustomBots
             CommandSystem.Register("SpawnBot", AccessLevel.GameMaster, OnCommand);
         }
 
-        [Usage("SpawnBot [class] [tier]")]
+        [Usage("SpawnBot [class] [tier] [name]")]
         [Description(
             "Spawns one PlayerBot of a chosen class at your location. " +
-            "Class is required; tier is optional (random if omitted).")]
+            "Class is required; tier and name are optional (tier is random if omitted).")]
         private static void OnCommand(CommandEventArgs e)
         {
             var from = e.Mobile;
@@ -83,12 +84,64 @@ namespace Server.CustomBots
             }
 
             // Build and place the bot.
+
+            // An optional name — "[SpawnBot mage grandmaster Jerry" — so a
+            // shard can have the guildmate it means to have. The guild elder
+            // in BotOllamaChat looks for Jerry/제리 by name, and the name is
+            // held in the same live-name registry every other bot uses, so
+            // it cannot collide with one already walking around. Claimed
+            // BEFORE the bot exists: a name already taken means no bot at
+            // all, not a bot left half-made.
+            string chosen = null;
+            if (e.Arguments.Length >= 3)
+            {
+                chosen = string.Join(' ', e.Arguments[2..]).Trim();
+
+                if (!ValidBotName(chosen))
+                {
+                    from.SendMessage($"'{chosen}' is not a name (2-20 letters, spaces allowed).");
+                    return;
+                }
+
+                if (!NamePool.Claim(chosen))
+                {
+                    from.SendMessage($"Someone is already called '{chosen}'.");
+                    return;
+                }
+            }
+
             var bot = new PlayerBot(cls, tier);
+
+            if (chosen != null)
+            {
+                // The bot claimed a rolled name on construction; give it back.
+                NamePool.Release(bot.Name);
+                bot.Name = chosen;
+            }
+
             bot.MoveToWorld(from.Location, from.Map);
 
             from.SendMessage(
                 $"Spawned {tier} {cls} '{bot.Name}' at " +
                 $"({from.X},{from.Y},{from.Z}).");
+        }
+
+        private static bool ValidBotName(string name)
+        {
+            if (name.Length is < 2 or > 20)
+            {
+                return false;
+            }
+
+            foreach (var c in name)
+            {
+                if (!char.IsLetter(c) && c != ' ' && c != '\'' && c != '-')
+                {
+                    return false;
+                }
+            }
+
+            return name[0] != ' ' && name[^1] != ' ' && !name.Contains("  ", StringComparison.Ordinal);
         }
     }
 }

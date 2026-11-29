@@ -60,6 +60,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Server;
 using Server.Commands;
+using Server.Guilds;
 using Server.Mobiles;
 
 namespace Server.CustomBots
@@ -74,8 +75,25 @@ namespace Server.CustomBots
 
         // Nothing longer than this is a chat line, it is a macro or a paste.
         private const int MaxInputChars = 400;
-        private const int MaxHistoryTurns = 8;      // 4 exchanges
+
+        // Conversation memory. A stranger gets the last few exchanges; a
+        // guildmate gets a much longer memory, because a guild is where a
+        // conversation picks up again ten minutes later ("그 던전 어땠다고?").
+        private const int MaxHistoryTurns = 8;       // 4 exchanges, a stranger
+        private const int GuildHistoryTurns = 30;    // 15 exchanges, a guildmate
         private static readonly TimeSpan HistoryWindow = TimeSpan.FromMinutes(10);
+        private static readonly TimeSpan GuildHistoryWindow = TimeSpan.FromMinutes(45);
+
+        // A guildmate answers across a bank floor, not just at arm's length,
+        // and sooner: they are the people you are actually playing with.
+        private const int GuildRangeBonus = 6;
+        private const int MaxRange = 20;
+        private const double GuildCoolDownShare = 0.4;
+
+        // The guild sage's reference note, beside config.json. Written with
+        // the T2A basics on first start so it can be edited afterwards.
+        private const string GuideFile = "t2a-guide.txt";
+        private const int MaxGuideChars = 12000;
 
         // ---- settings, from config.json / env ---------------------------
         private static bool _enabled = true;
@@ -94,7 +112,15 @@ namespace Server.CustomBots
         private static string _keepAlive = "10m";
         private static bool _logToConsole = true;
 
+        // Guild chat: the elder answers at most once per utterance, and then
+        // stays quiet for this long so the channel never turns into a wall
+        // of bot text. guildSageName pins the sage to one bot by name.
+        private static double _guildChatCooldownSeconds = 20.0;
+        private static string _guildSageName = "";
+
         private static string _configPath;
+        private static string _guidePath;
+        private static string _guide = "";
         private static bool _loaded;
         private static HttpClient _http;
 
@@ -111,6 +137,14 @@ namespace Server.CustomBots
         private static readonly Dictionary<Serial, Serial> _historySpeaker = new();
         private static readonly Dictionary<Serial, List<Turn>> _history = new();
         private static readonly HashSet<Serial> _busy = new();
+
+        // Guild channel state, also MAIN THREAD ONLY. The history belongs to
+        // the guild rather than to one player: the whole guild is listening,
+        // and the follow-up question often comes from someone else.
+        private static readonly Dictionary<Guild, DateTime> _guildSaidAt = new();
+        private static readonly Dictionary<Guild, DateTime> _guildHistoryAt = new();
+        private static readonly Dictionary<Guild, List<Turn>> _guildHistory = new();
+        private static readonly HashSet<Serial> _guildBusy = new();
         private static readonly Queue<DateTime> _recentCalls = new();
         private static int _inFlight;
         private static DateTime _nextCallAt = DateTime.MinValue;
@@ -121,6 +155,9 @@ namespace Server.CustomBots
         private static int _answered;
         private static int _fellBack;
         private static int _skipped;
+        private static int _guildAsked;
+        private static int _guildAnswered;
+        private static int _guildSkipped;
         private static string _lastProblem = "";
         private static DateTime _lastProblemAt = DateTime.MinValue;
 
@@ -196,6 +233,8 @@ namespace Server.CustomBots
                     _think = Bool(root, "think", _think);
                     _keepAlive = Str(root, "keepAlive", _keepAlive);
                     _logToConsole = Bool(root, "logToConsole", _logToConsole);
+                    _guildChatCooldownSeconds = Num(root, "guildChatCooldownSeconds", _guildChatCooldownSeconds);
+                    _guildSageName = Str(root, "guildSageName", _guildSageName).Trim();
                 }
             }
             catch (Exception ex)
@@ -223,6 +262,11 @@ namespace Server.CustomBots
             _maxReplyChars = Math.Clamp(_maxReplyChars, 40, 500);
             _temperature = Math.Clamp(_temperature, 0.0, 2.0);
             _numPredict = Math.Clamp(_numPredict, 16, 512);
+            _guildChatCooldownSeconds = Math.Clamp(_guildChatCooldownSeconds, 5, 600);
+            if (_guildSageName.Length > 24)
+            {
+                _guildSageName = _guildSageName[..24];
+            }
             if (string.IsNullOrWhiteSpace(_endpoint))
             {
                 _endpoint = DefaultEndpoint;
@@ -245,10 +289,78 @@ namespace Server.CustomBots
             _http = new HttpClient { Timeout = TimeSpan.FromSeconds(_timeoutSeconds) };
             _downUntil = DateTime.MinValue;
 
+            // The T2A note the guild sage answers from. It sits next to
+            // config.json so an owner can rewrite it without a rebuild.
+            LoadGuide();
+
             _loaded = true;
             Console.WriteLine(
                 $"[ollama] {( _enabled ? "on" : "off" )} · {_endpoint} · model {_model} · " +
                 $"timeout {_timeoutSeconds}s · config {_configPath}");
+            Console.WriteLine(
+                $"[ollama] guild sage: 1 answer per {_guildChatCooldownSeconds:0.#}s per guild · " +
+                $"guide {_guide.Length} chars · {_guidePath}");
+        }
+
+        // -------------------------------------------------------------------
+        // LoadGuide — the reference note the guild sage answers from.
+        //
+        // Written once with the T2A basics, then never touched again: the
+        // file belongs to the owner, and a shard that ships its own is read
+        // as it is. A missing or unreadable file falls back to the same text
+        // held in code, so a read-only install still has a working sage.
+        // -------------------------------------------------------------------
+        private static void LoadGuide()
+        {
+            var dir = Path.Combine(Core.BaseDirectory, "Data", ConfigDir);
+            _guidePath = Path.Combine(dir, GuideFile);
+
+            try
+            {
+                if (!File.Exists(_guidePath))
+                {
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllText(_guidePath, DefaultT2AGuide);
+                    Console.WriteLine($"[ollama] wrote the T2A guide to {_guidePath}");
+                }
+
+                _guide = CleanGuide(File.ReadAllText(_guidePath));
+            }
+            catch (Exception ex)
+            {
+                _guide = CleanGuide(DefaultT2AGuide);
+                Console.WriteLine(
+                    $"[ollama] could not read the T2A guide ({ex.Message}) — using the built-in one");
+            }
+
+            if (_guide.Length == 0)
+            {
+                _guide = CleanGuide(DefaultT2AGuide);
+            }
+        }
+
+        // A long guide is a long prompt on every answer; keep the start of
+        // it rather than cutting a line in half.
+        private static string CleanGuide(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return "";
+            }
+
+            var t = text.Trim();
+            if (t.Length <= MaxGuideChars)
+            {
+                return t;
+            }
+
+            var cut = t.LastIndexOf('\n', MaxGuideChars - 1);
+            if (cut < MaxGuideChars / 2)
+            {
+                cut = MaxGuideChars;
+            }
+
+            return t[..cut].TrimEnd();
         }
 
         private static void ResetToDefaults()
@@ -268,6 +380,8 @@ namespace Server.CustomBots
             _think = false;
             _keepAlive = "10m";
             _logToConsole = true;
+            _guildChatCooldownSeconds = 20.0;
+            _guildSageName = "";
         }
 
         // -------------------------------------------------------------------
@@ -299,7 +413,17 @@ namespace Server.CustomBots
                 return false;
             }
 
-            if (dist > _range || speech.Length > MaxInputChars)
+            if (speech.Length > MaxInputChars)
+            {
+                return false;
+            }
+
+            // A guildmate is a different kind of conversation: the person
+            // you actually hunt with, talked to across a bank floor or a
+            // dungeon room, with enough memory to pick it back up.
+            var guildmate = IsGuildmate(bot, speaker);
+            var range = guildmate ? Math.Min(_range + GuildRangeBonus, MaxRange) : _range;
+            if (dist > range)
             {
                 return false;
             }
@@ -316,7 +440,7 @@ namespace Server.CustomBots
                 return false;
             }
 
-            if (!TakeSlot(bot))
+            if (!TakeSlot(bot, guildmate))
             {
                 return false;
             }
@@ -324,7 +448,7 @@ namespace Server.CustomBots
             // Everything the request needs is read HERE, on the world
             // thread, and copied into plain strings/values: the background
             // continuation never touches a Mobile.
-            var system = BuildSystemPrompt(bot, speaker);
+            var system = BuildSystemPrompt(bot, speaker, guildmate);
             var turns = SnapshotHistory(bot, speaker);
             var botName = bot.Name;
             var speakerName = speaker.Name;
@@ -332,8 +456,9 @@ namespace Server.CustomBots
             // Claim before going async so a second bot doesn't also answer,
             // and so the canned guard covers the seconds the model takes.
             BotSpeechResponder.Claim(speaker, lower);
-            BotSpeechResponder.SetCooldown(
-                bot, TimeSpan.FromSeconds(8.0 + Utility.RandomDouble() * 6.0));
+            BotSpeechResponder.SetCooldown(bot, guildmate
+                ? TimeSpan.FromSeconds(4.0 + Utility.RandomDouble() * 3.0)
+                : TimeSpan.FromSeconds(8.0 + Utility.RandomDouble() * 6.0));
 
             _asked++;
             _ = AskAsync(bot, speaker, speech.Trim(), system, turns,
@@ -363,7 +488,7 @@ namespace Server.CustomBots
         // TakeSlot — every reason to refuse is counted, so [OllamaChat can
         // say why a bot answered with a shrug instead of the model.
         // -------------------------------------------------------------------
-        private static bool TakeSlot(PlayerBot bot)
+        private static bool TakeSlot(PlayerBot bot, bool guildmate)
         {
             var serial = bot.Serial;
             var now = Core.Now;
@@ -375,8 +500,14 @@ namespace Server.CustomBots
                 return false;
             }
 
+            // A guildmate's cooldown is shorter: you answer a friend across
+            // the bank repeatedly, not once every ten seconds.
+            var perBot = guildmate
+                ? Math.Max(3.0, _minSecondsPerBot * GuildCoolDownShare)
+                : _minSecondsPerBot;
+
             if (_lastAskAt.TryGetValue(serial, out var last) &&
-                now - last < TimeSpan.FromSeconds(_minSecondsPerBot))
+                now - last < TimeSpan.FromSeconds(perBot))
             {
                 _skipped++;
                 return false;
@@ -426,6 +557,10 @@ namespace Server.CustomBots
             _historyAt.Clear();
             _historySpeaker.Clear();
             _busy.Clear();
+            _guildHistory.Clear();
+            _guildHistoryAt.Clear();
+            _guildSaidAt.Clear();
+            _guildBusy.Clear();
         }
 
         // -------------------------------------------------------------------
@@ -448,7 +583,8 @@ namespace Server.CustomBots
                 return null;
             }
 
-            if (_historyAt.TryGetValue(serial, out var at) && Core.Now - at > HistoryWindow)
+            var window = IsGuildmate(bot, speaker) ? GuildHistoryWindow : HistoryWindow;
+            if (_historyAt.TryGetValue(serial, out var at) && Core.Now - at > window)
             {
                 list.Clear();
                 return null;
@@ -466,6 +602,7 @@ namespace Server.CustomBots
             }
 
             var serial = bot.Serial;
+            var turns = HistoryTurnsFor(IsGuildmate(bot, speaker));
 
             if (!_historySpeaker.TryGetValue(serial, out var who) || who != speaker.Serial)
             {
@@ -478,19 +615,34 @@ namespace Server.CustomBots
 
             if (!_history.TryGetValue(serial, out var list))
             {
-                list = new List<Turn>(MaxHistoryTurns);
+                list = new List<Turn>(turns);
                 _history[serial] = list;
             }
 
             list.Add(new Turn(false, Clip(playerLine, 200)));
             list.Add(new Turn(true, Clip(botLine, 200)));
 
-            while (list.Count > MaxHistoryTurns)
+            while (list.Count > turns)
             {
                 list.RemoveAt(0);
             }
 
             _historyAt[serial] = Core.Now;
+        }
+
+        // How many turns (player line + bot line, so two per exchange) a
+        // conversation is remembered for. Guildmates get the long one.
+        public static int HistoryTurnsFor(bool guildmate) =>
+            guildmate ? GuildHistoryTurns : MaxHistoryTurns;
+
+        // Are these two in the same real guild? BotGuildIndex alone is not a
+        // guild — it is a name suffix — so only a shared Server.Guilds.Guild
+        // counts, which is also what guild chat itself requires.
+        public static bool IsGuildmate(PlayerBot bot, Mobile speaker)
+        {
+            var a = bot?.Guild;
+            var b = speaker?.Guild;
+            return a != null && b != null && ReferenceEquals(a, b);
         }
 
         // -------------------------------------------------------------------
@@ -1008,9 +1160,9 @@ namespace Server.CustomBots
         // The character sheet the model gets. Kept to what a 12B model can
         // hold: who it is, what it is doing, how people talk in this world.
         // -------------------------------------------------------------------
-        private static string BuildSystemPrompt(PlayerBot bot, Mobile speaker)
+        private static string BuildSystemPrompt(PlayerBot bot, Mobile speaker, bool guildmate)
         {
-            var sb = new StringBuilder(900);
+            var sb = new StringBuilder(1100);
 
             sb.Append("You are ").Append(bot.Name).Append(", ");
             var tier = TierWords(bot.SkillTier);
@@ -1058,6 +1210,21 @@ namespace Server.CustomBots
                 }
             }
 
+            // A guildmate is not a stranger at the bank: the same guild, a
+            // shared hunting ground, and a memory that runs past this
+            // minute. Say so, or the model answers like a polite NPC.
+            if (guildmate && bot.Guild is { } shared)
+            {
+                sb.Append("The player talking to you is a guildmate — you are both in ")
+                  .Append(shared.Name)
+                  .Append(shared.Abbreviation is { Length: > 0 } tag ? $" [{tag}]" : "")
+                  .Append(". You hunt and travel together; you know each other well, ")
+                  .Append("swap gear and stories, and talk like old friends — warm, easy, ")
+                  .Append("a little teasing, no formality at all.\n");
+                sb.Append("You remember the last few things you and your guild talked about, ")
+                  .Append("and can pick the conversation back up where it stopped.\n");
+            }
+
             var traits = TraitWords(bot.Personality.Traits);
             if (traits != null)
             {
@@ -1065,11 +1232,17 @@ namespace Server.CustomBots
             }
 
             sb.Append("The player talking to you is ").Append(speaker.Name);
-            sb.Append(", standing right next to you.\n");
+            sb.Append(guildmate
+                ? ", a guildmate standing right next to you.\n"
+                : ", standing right next to you.\n");
 
             sb.Append(
                 "How you talk: like a real person typing in Ultima Online in 1999. " +
-                "One or two short sentences, no more. Casual, mostly lowercase, typos are fine. " +
+                (guildmate
+                    ? "A guildmate gets the familiar version: warm, a little teasing, no ceremony. "
+                    : "Casual, mostly lowercase, typos are fine. "));
+            sb.Append(
+                "One or two short sentences, no more. " +
                 "No asterisks, no emotes, no stage directions, no lists, no markdown. " +
                 "Do not ask the player a question back unless it is the natural thing to say next. " +
                 "Never explain yourself, never mention being a bot, a model, a game or a shard.\n");
@@ -1211,6 +1384,430 @@ namespace Server.CustomBots
             return space > 0 ? name[..space] : name;
         }
 
+        // ===================================================================
+        // The guild sage — one bot in the guild answers in guild chat.
+        //
+        // Guild chat is a channel, not a room: everyone in the guild reads
+        // it, and a shard with a hundred guild bots could answer one
+        // question with twenty lines. So exactly one bot answers — the
+        // guild's elder — once per utterance, with a hush after it. The
+        // elder is the same bot every time (a name in config, a bot called
+        // Jerry/제리, then a grandmaster mage), because a guild's historian
+        // should not change between questions.
+        //
+        // The answer is built from Distribution/Data/OllamaChat/t2a-guide.txt:
+        // a plain note of T2A skill routes, dungeons and rules that whoever
+        // runs the shard owns and edits. A local model with no web access
+        // invents things about a 1999 shard; given the note, it mostly
+        // quotes it, and it can say "I am not sure" when the note is silent.
+        // ===================================================================
+
+        // A guild chat conversation keeps this many turns (2 per exchange).
+        private const int GuildChannelTurns = 8;
+
+        public static string T2AGuide => _guide;
+        public static string GuideFilePath => _guidePath;
+        public static string SageName => _guildSageName;
+
+        // Which bot answers for this guild, or null when nobody can.
+        // Deterministic: the same guild gets the same sage tonight and
+        // after a restart.
+        public static PlayerBot PickSage(Guild guild) =>
+            guild == null ? null : PickSage(guild.Members);
+
+        public static PlayerBot PickSage(List<Mobile> members)
+        {
+            if (members == null)
+            {
+                return null;
+            }
+
+            PlayerBot best = null;
+            var bestScore = int.MinValue;
+
+            for (var i = 0; i < members.Count; i++)
+            {
+                if (members[i] is not PlayerBot bot || !UsableSage(bot))
+                {
+                    continue;
+                }
+
+                var score = SageScore(bot);
+
+                // Highest score wins; on a tie the lower serial does, so a
+                // guild with identical candidates still has ONE voice.
+                if (score > bestScore ||
+                    (score == bestScore && best != null && bot.Serial < best.Serial))
+                {
+                    best = bot;
+                    bestScore = score;
+                }
+            }
+
+            return best;
+        }
+
+        // A sage types in guild chat while dead or in a fight too — the
+        // channel does not care where the body is — but a logged-out or
+        // deleted bot cannot answer for the guild.
+        private static bool UsableSage(PlayerBot bot) =>
+            !bot.Deleted && bot.Alive && !bot.LoggingOut &&
+            bot.Map != null && bot.Map != Map.Internal;
+
+        private static int SageScore(PlayerBot bot)
+        {
+            var name = bot.Name ?? "";
+            var score = 0;
+
+            if (_guildSageName.Length > 0 &&
+                name.Contains(_guildSageName, StringComparison.OrdinalIgnoreCase))
+            {
+                score += 1200;      // the owner named the sage
+            }
+
+            if (IsJerry(name))
+            {
+                score += 600;       // the name the guild already calls the elder
+            }
+
+            // A wizard is who a guild asks about the world; a healer or a
+            // bard next; then anyone who has been around long enough.
+            score += bot.Class switch
+            {
+                BotClass.Mage => 120,
+                BotClass.Healer => 70,
+                BotClass.Bard => 60,
+                BotClass.Crafter => 40,
+                BotClass.Merchant => 30,
+                _ => 0,
+            };
+
+            score += (int)bot.SkillTier;
+            return score;
+        }
+
+        private static bool IsJerry(string name) =>
+            name.Contains("jerry", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("제리", StringComparison.Ordinal);
+
+        // -------------------------------------------------------------------
+        // TryGuildReply — the one entry point BotGuildChat calls for an
+        // ordinary line in guild chat. Returns true when a request is in
+        // flight; false means "answer however you would have" (which, for
+        // ordinary chat, is not at all).
+        // -------------------------------------------------------------------
+        public static bool TryGuildReply(Guild guild, Mobile speaker, string speech)
+        {
+            if (!_enabled || guild == null || guild.Disbanded || speaker == null ||
+                string.IsNullOrWhiteSpace(speech) || speech.Length > MaxInputChars)
+            {
+                return false;
+            }
+
+            if (!_loaded)
+            {
+                Load();
+            }
+
+            if (Core.Now < _downUntil)
+            {
+                _guildSkipped++;
+                return false;
+            }
+
+            var lower = speech.Trim().ToLowerInvariant();
+            if (!WorthAnswering(lower))
+            {
+                _guildSkipped++;
+                return false;
+            }
+
+            // One answer per utterance, then quiet for a while. Two guilds
+            // never share a cooldown; one guild never gets two in a row.
+            if (_guildSaidAt.TryGetValue(guild, out var saidAt) &&
+                Core.Now - saidAt < TimeSpan.FromSeconds(_guildChatCooldownSeconds))
+            {
+                _guildSkipped++;
+                return false;
+            }
+
+            var sage = PickSage(guild);
+            if (sage == null || _guildBusy.Contains(sage.Serial))
+            {
+                _guildSkipped++;
+                return false;
+            }
+
+            if (!TakeGuildSlot(sage, guild))
+            {
+                _guildSkipped++;
+                return false;
+            }
+
+            var system = BuildSagePrompt(sage, guild, speaker);
+            var turns = SnapshotGuildHistory(guild);
+            var sageName = sage.Name;
+            var speakerName = speaker.Name;
+            var sageSerial = sage.Serial;
+
+            _guildAsked++;
+            _ = AskGuildAsync(guild, sageSerial, speech.Trim(), system, turns,
+                sageName, speakerName);
+            return true;
+        }
+
+        // Is this a line worth waking a 12B model for? A question always is;
+        // a sentence long enough to be one is too. "ㅋㅋ" and "렉" are not.
+        private static bool WorthAnswering(string lower)
+        {
+            if (lower.Length == 0)
+            {
+                return false;
+            }
+
+            if (lower.Contains('?'))
+            {
+                return true;
+            }
+
+            if (BotKorean.HasHangul(lower))
+            {
+                return BotKorean.Asks(lower) || BotKorean.Pack(lower).Length >= 8;
+            }
+
+            return lower.Length >= 12 || LooksLikeQuestion(lower);
+        }
+
+        private static readonly string[] QuestionStarts =
+        {
+            "who", "what", "where", "when", "why", "how", "anyone", "can",
+            "does", "do", "is", "are", "should", "which", "any",
+        };
+
+        private static bool LooksLikeQuestion(string lower)
+        {
+            foreach (var w in QuestionStarts)
+            {
+                if (lower.StartsWith(w + " ", StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // The same global budgets as local chat, plus the per-guild clock.
+        // Claimed with the cooldown so a second line typed before the first
+        // answer lands finds the guild quiet.
+        private static bool TakeGuildSlot(PlayerBot sage, Guild guild)
+        {
+            var now = Core.Now;
+
+            if (_inFlight >= _maxConcurrent || now < _nextCallAt)
+            {
+                return false;
+            }
+
+            while (_recentCalls.Count > 0 && now - _recentCalls.Peek() > TimeSpan.FromMinutes(1))
+            {
+                _recentCalls.Dequeue();
+            }
+            if (_recentCalls.Count >= _maxCallsPerMinute)
+            {
+                return false;
+            }
+
+            _guildBusy.Add(sage.Serial);
+            _guildSaidAt[guild] = now;
+            _recentCalls.Enqueue(now);
+            _nextCallAt = now + TimeSpan.FromSeconds(_minSecondsBetweenCalls);
+            _inFlight++;
+            return true;
+        }
+
+        private static List<Turn> SnapshotGuildHistory(Guild guild)
+        {
+            if (!_guildHistory.TryGetValue(guild, out var list) || list.Count == 0)
+            {
+                return null;
+            }
+
+            if (_guildHistoryAt.TryGetValue(guild, out var at) &&
+                Core.Now - at > GuildHistoryWindow)
+            {
+                list.Clear();
+                return null;
+            }
+
+            return new List<Turn>(list);
+        }
+
+        private static void RememberGuild(Guild guild, string speakerLine, string sageLine)
+        {
+            if (guild == null || string.IsNullOrEmpty(sageLine))
+            {
+                return;
+            }
+
+            if (!_guildHistory.TryGetValue(guild, out var list))
+            {
+                list = new List<Turn>(GuildChannelTurns);
+                _guildHistory[guild] = list;
+            }
+
+            list.Add(new Turn(false, Clip(speakerLine, 200)));
+            list.Add(new Turn(true, Clip(sageLine, 240)));
+
+            while (list.Count > GuildChannelTurns)
+            {
+                list.RemoveAt(0);
+            }
+
+            _guildHistoryAt[guild] = Core.Now;
+        }
+
+        // -------------------------------------------------------------------
+        // The sage's character sheet plus the note. The note is the point:
+        // it is what keeps a 1999 shard's answers from drifting into AOS.
+        // -------------------------------------------------------------------
+        internal static string BuildSagePrompt(PlayerBot sage, Guild guild, Mobile speaker)
+        {
+            var sb = new StringBuilder(1600 + _guide.Length);
+
+            sb.Append("You are ").Append(sage.Name).Append(", the old hand of ");
+            sb.Append(guild.Name);
+            if (!string.IsNullOrWhiteSpace(guild.Abbreviation))
+            {
+                sb.Append(" [").Append(guild.Abbreviation).Append(']');
+            }
+            sb.Append(" on an Ultima Online shard running the 1999 rules (the T2A era).\n");
+
+            sb.Append(
+                "You have played here for years. Your guild asks you about skills, dungeons, " +
+                "towns and how this world works, and you answer in guild chat where the " +
+                "whole guild reads it.\n");
+
+            var tier = TierWords(sage.SkillTier);
+            if (tier.Length > 0)
+            {
+                sb.Append("You are a ").Append(tier).Append(' ')
+                  .Append(ClassWords(sage.Class)).Append(" yourself.\n");
+            }
+
+            sb.Append("The guildmate asking right now is ").Append(speaker.Name).Append(".\n");
+
+            sb.Append("How you answer:\n");
+            sb.Append("- One or two short sentences. It is a chat line, not a lecture.\n");
+            sb.Append("- In the language they used: casual Korean 반말 for Korean, plain English for English.\n");
+            sb.Append("- The notes below are what you know. If they do not cover it, say what you ")
+              .Append("remember and admit the doubt — never invent a skill, spell, dungeon, monster or place.\n");
+            sb.Append("- This is 1999. No power scrolls, no necromancy, no paladins, no Trammel, ")
+              .Append("no AOS item properties. Asked about those, say this world does not have them.\n");
+            sb.Append("- Never mention notes, files, prompts, being a bot, a model, a game or a shard.\n");
+
+            if (_guide.Length > 0)
+            {
+                sb.Append("\nWhat you know — your own notes from years on this shard:\n");
+                sb.Append(_guide).Append('\n');
+            }
+
+            return sb.ToString();
+        }
+
+        // -------------------------------------------------------------------
+        // Off the world thread from the first await on. Only serials and the
+        // guild reference cross the boundary; nothing here touches a Mobile.
+        // -------------------------------------------------------------------
+        private static async Task AskGuildAsync(
+            Guild guild,
+            Serial sageSerial,
+            string speech,
+            string system,
+            List<Turn> turns,
+            string sageName,
+            string speakerName)
+        {
+            var http = _http;
+            var endpoint = _endpoint;
+
+            var reply = await PostChatAsync(http, endpoint, system, turns, speech)
+                .ConfigureAwait(false);
+
+            var text = reply.Text == null ? null : Sanitize(reply.Text, sageName);
+
+            OnMainThread(() => CompleteGuild(
+                guild, sageSerial, speech, text, speakerName,
+                reply.Problem, reply.CoolDownSeconds));
+        }
+
+        // Back on the world thread: the line goes out in guild chat, once.
+        private static void CompleteGuild(
+            Guild guild,
+            Serial sageSerial,
+            string speech,
+            string text,
+            string speakerName,
+            string problem,
+            int coolDownSeconds)
+        {
+            _inFlight--;
+            if (_inFlight < 0)
+            {
+                _inFlight = 0;
+            }
+
+            _guildBusy.Remove(sageSerial);
+
+            if (problem != null)
+            {
+                _lastProblem = problem;
+                _lastProblemAt = Core.Now;
+                if (coolDownSeconds > 0)
+                {
+                    _downUntil = Core.Now + TimeSpan.FromSeconds(coolDownSeconds);
+                }
+                if (_logToConsole)
+                {
+                    Console.WriteLine(
+                        $"[ollama] guild sage: {problem} — staying quiet in guild chat");
+                }
+                return;     // the channel was silent before this feature too
+            }
+
+            var sage = World.FindMobile(sageSerial) as PlayerBot;
+            if (sage == null || sage.Deleted || !sage.Alive || sage.LoggingOut ||
+                sage.Map == null || sage.Map == Map.Internal || sage.Guild != guild)
+            {
+                return;
+            }
+
+            if (string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+
+            _guildAnswered++;
+            RememberGuild(guild, speech, text);
+
+            try
+            {
+                BotGuildChat.SaySageLine(sage, guild, text);
+            }
+            catch (Exception ex)
+            {
+                _lastProblem = $"{ex.GetType().Name}: {ex.Message}";
+                _lastProblemAt = Core.Now;
+                return;
+            }
+
+            if (_logToConsole)
+            {
+                var who = speakerName ?? "guild";
+                Console.WriteLine(
+                    $"[ollama:guild] {sage.Name} answers {who} in [{guild.Abbreviation}]: {text}");
+            }
+        }
+
         // -------------------------------------------------------------------
         // Config helpers — a missing or wrong-typed key keeps the default
         // instead of throwing.
@@ -1315,6 +1912,12 @@ namespace Server.CustomBots
             from.SendMessage(0x35,
                 $"  asked {_asked} · answered {_answered} · canned fallback {_fellBack} · skipped {_skipped}");
             from.SendMessage(0x35,
+                $"  guild sage: asked {_guildAsked} · answered {_guildAnswered} · " +
+                $"skipped {_guildSkipped} · 1 per {_guildChatCooldownSeconds:0.#}s per guild" +
+                (string.IsNullOrEmpty(_guildSageName) ? "" : $" · pinned to {_guildSageName}"));
+            from.SendMessage(0x35,
+                $"  T2A guide: {_guide.Length} chars{(string.IsNullOrEmpty(_guide) ? " (missing!)" : "")}");
+            from.SendMessage(0x35,
                 $"  limits: range {_range}, 1 per {_minSecondsPerBot:0.#}s per bot, " +
                 $"{_maxConcurrent} at once, {_maxCallsPerMinute}/min");
             if (!string.IsNullOrEmpty(_lastProblem))
@@ -1328,6 +1931,7 @@ namespace Server.CustomBots
                     $"  cooling off for another {(int)(_downUntil - Core.Now).TotalSeconds}s");
             }
             from.SendMessage(0x3B, $"  config: {_configPath}");
+            from.SendMessage(0x3B, $"  guide:  {_guidePath}");
         }
 
         private static void SetEnabled(bool on, Mobile from)
@@ -1399,9 +2003,106 @@ namespace Server.CustomBots
               "numPredict": 200,
               "think": false,
               "keepAlive": "10m",
-              "logToConsole": true
+              "logToConsole": true,
+              "guildChatCooldownSeconds": 20,
+              "guildSageName": ""
             }
 
+            """;
+
+        // -------------------------------------------------------------------
+        // DefaultT2AGuide — the T2A note written beside config.json on first
+        // start. Plain text, Korean, the way a shard's own players keep it:
+        // skill routes, the ten dungeons, the era's rules, and the Lost
+        // Lands passages. Edit the file, not this constant.
+        // -------------------------------------------------------------------
+        private const string DefaultT2AGuide =
+            """
+            # 울티마 온라인 T2A(1999) 공략 노트 — 길드 현자가 참고하는 자료
+            # 이 파일은 마음대로 고쳐도 된다. 서버를 다시 켜거나 [OllamaChat reload 하면 다시 읽는다.
+            # '#'으로 시작하는 줄은 주석이다.
+
+            ## 이 서버의 룰
+            - T2A(1999) 룰셋이다. 스킬 하나는 최대 100, 스킬 총합 상한은 700. 스탯은 힘+민첩+지능 합이 225까지.
+            - 파워스크롤 없음(스킬 100이 끝). 네크로맨시 없음. 팔라딘(치발리) 없음. 부시도·닌자·특수기(AOS) 없음.
+            - 트램멜 없음. 필루카 하나뿐이라 도시 밖은 언제나 PK 위험. 보험 없음. 죽으면 장비는 시체에 남는다.
+            - AOS 아이템 옵션은 드랍템에 붙지 않는다. 다만 GM이 직접 만든 장비에 붙인 시약 감소·마나 감소 같은 옵션은 이 서버에서 실제로 작동한다.
+            - 봇들이 도시와 길드에서 진짜 플레이어처럼 돌아다닌다. 길드 채팅으로 물어보면 길드원 봇이 답한다.
+
+            ## 스킬 수련 루트
+            ### 애니멀 테이밍
+            - 0~30: 스테이블 NPC(브리튼·문글로우 등)에게 스킬을 산다. 고양이·개·닭·토끼를 테임.
+            - 30~50: 델루시아(로스트 랜즈)의 소·양·염소, 젤롬 농장. 말과 승용 라마도 이 구간.
+            - 50~70: 다거 아일(문글로우 북쪽 얼음섬)의 북극곰·바다코끼리, 델루시아 숲의 오스타드·라마, 헌츠맨 근처 팀버울프.
+            - 70~90: 다거 아일의 스노우 레오파드·화이트 울프, 델루시아 황소, 그리즐리 베어.
+            - 90~100: 델루시아 황소·프렌지 오스타드, 그레이트 하트.
+            - 테이밍은 성공한 마리 수가 전부다. 테임한 동물은 풀어주고 잡아서 새로 스폰되게 한다.
+
+            ### 매지리 / 메디테이션 / 이밸 / 레지스트
+            - 매지리 0~30: 마법 상점 NPC에게 산다(브리튼·문글로우).
+            - 30~50: 매직 애로우·큐어·프로텍션. 50~70: 파이어볼·라이트닝·블레스. 70~90: 에너지 볼트·익스플로전. 90~100: 플레임 스트라이크·마나 뱀파이어.
+            - 스킬보다 너무 낮은 주문은 오르지 않는다. 지금 스킬 근처 주문을 계속 시전한다. 시약이 든다.
+            - 메디테이션: 0~30 산 다음 계속 명상. 마나가 많고 매지리가 높을수록 잘 오른다.
+            - 이밸류에이팅 인텔리전스: 몬스터에게 계속 사용. 강한 몬스터일수록 잘 오른다.
+            - 레지스트 스펠: 마법을 맞아야 오른다. 파이어볼 쏘는 몬스터에게 맞아준다.
+
+            ### 근접(검술·펜싱·둔기·궁술) / 택틱스 / 아나토미 / 힐링 / 패링
+            - 무기는 무기 상점 NPC에게 30~40까지 산다. 그 뒤로는 몬스터를 때린다.
+            - 택틱스·아나토미는 같이 올린다. 아나토미는 생물에게 사용해도 오른다.
+            - 힐링: 붕대를 자기 몸에 계속 감는다. 0~30은 힐러 NPC에게. 남을 치료하면 더 잘 오른다.
+            - 패링은 방패를 들고 맞으면서, 레슬링은 맨손으로 때리면서 오른다.
+
+            ### 바드(뮤지션십·프로보케이션·피스메이킹·디스코던스)
+            - 뮤지션십을 먼저 30~40까지 산다(브리튼 바드 길드 등). 악기(류트·하프)가 있어야 한다.
+            - 프로보케이션: 몬스터 두 마리를 서로 싸우게 한다. 강한 두 마리일수록 잘 오른다.
+            - 피스메이킹·디스코던스: 몬스터에게 계속 사용한다.
+
+            ### 생산직
+            - 블랙스미스: 0~30 대장간 NPC에게 산다. 30~50 단검·크리스 같은 적은 철괴템, 50~70 시미터·커틀러스, 70~100 플레이트(고릿·투구·흉갑). 철괴는 미녹 광산에서 캔다(마이닝도 같이 오른다).
+            - 테일러링: 0~30 재단사 NPC에게. 양털을 깎아 실을 뽑고 천을 짜서 옷을 만든다. 가죽은 소를 잡아 벗긴다.
+            - 팅커링: 0~30 NPC에게. 그 뒤 팅커 툴·자물쇠따개·보석을 만든다.
+            - 카펜트리: 0~30 NPC에게. 보드로 방패·상자를 만든다. 보드는 숲에서 벌목.
+            - 연금술·인스크립션·요리: NPC에게 30까지 산 뒤 물약·스크롤·음식을 만들면서 올린다. 인스크립션은 빈 두루마리와 시약이 든다.
+            - 마이닝·벌목·낚시: 광맥·나무·물가에서 계속. 낚시는 배가 필요하다(부두에서 배를 산다).
+
+            ### 훔치기 계열
+            - 히딩: 사람 없는 곳에서 계속 숨는다. 스텔스는 숨은 채로 걸으면 오른다.
+            - 스틸링·스누핑: NPC에게 연습한다. 플레이어에게 하면 범죄자가 된다.
+
+            ## 던전
+            쉬운 순서: 데스파이즈·로(감옥)·디시트 < 코버터스·쉐임 < 아이스·파이어 < 데스타드·히슬로스 < 테라산 킵.
+            - 데스파이즈(Despise): 브리튼 북쪽, 묘지 지나 산길. 리자드맨·헤들리스·오크·에틴·트롤, 깊이 내려가면 오우거 로드. 초중반 사냥과 근접 수련에 좋다.
+            - 디시트(Deceit): 다거 아일 동쪽 작은 섬(문글로우 위쪽). 스켈레톤·좀비·구울·미라, 깊이 내려가면 리치·리치 로드·실버 서펜트. 언데드라 힐링·해부 수련에 좋다.
+            - 코버터스(Covetous): 베스퍼 서쪽 산속. 입구 쪽은 하피·게이저, 아래층은 물의 정령, 더 깊은 곳은 마법·언데드.
+            - 데스타드(Destard): 예우 남쪽, 큰 늪 북쪽 산속. 드래곤·드레이크·와이번. 최상급. 혼자 갈 곳이 아니다.
+            - 쉐임(Shame): 예우 남쪽 산기슭. 위층은 흙·공기·불·물 엘리멘탈, 아래층은 포이즌 엘리멘탈·이블 메이지·블러드 엘리멘탈·엘더 게이저. 마법사 중후반 사냥터.
+            - 로(Wrong): 북쪽 얼음 섬(Ice Island). 오크·래트맨. 초중반.
+            - 아이스(Ice): 같은 얼음 섬. 프로스트 트롤·아이스 엘리멘탈·스노우 엘리멘탈·아이스 스네이크·프로스트 스파이더. 중후반.
+            - 파이어(Fire): 파이어 아일랜드 화산. 라바 리자드·파이어 엘리멘탈·이프리트·데몬.
+            - 히슬로스(Hythloth): 파이어 아일랜드 깊은 곳. 데몬·발론·엘더 게이저. 이 게임에서 가장 위험한 던전.
+            - 테라산 킵(Terathan Keep): 로스트 랜즈 서쪽, 파푸아 근처. 테라산 거미족. 고난도.
+            - 오크 케이브: 브리튼 서쪽 산속. 오크·래트맨. 초반.
+
+            ## 도시와 이동
+            - 모운게이트로 브리튼·문글로우·예우·스카라 브레·젤롬·매진시아·베스퍼·부캐니어스 덴을 잇는다. 룬을 박아 두고 리콜하는 게 가장 빠르다.
+            - 로스트 랜즈(파푸아·델루시아) 가는 법:
+              - 파푸아: 문글로우 북쪽 마법 상점의 제단 위에 서서 "recdu"라고 말한다. 돌아올 때는 파푸아 상점 제단에서 "recsu".
+              - 델루시아: 트린식 서남쪽 산길(Delucia Passage) 동굴을 지나 동쪽으로 나가면 델루시아. 몽뱃·자이언트 스파이더가 나온다.
+              - 배: 트린식 동쪽 바다의 뱀 기둥(Serpent Pillar) 옆에서 "doracron"이라고 말하면 로스트 랜즈 바다로. 돌아올 때는 "sueacron".
+            - 로스트 랜즈 안에서는 리콜·게이트·마크가 안 된다. 이 시대 설정이고, 들어가고 나올 때는 통로로 걸어야 한다.
+            - 은행은 도시마다 있다. 시약·붕대는 은행과 상점에 쌓아 두고 다닌다.
+
+            ## 초보가 자주 묻는 것
+            - "돈 어떻게 벌어?" — 몬스터 loot, 광석·가죽·천 판매, 상점에 물건 팔기. 초반엔 데스파이즈 1층과 로가 무난하다.
+            - "죽었어" — 유령이 된 채로 마을 힐러(성전·힐러 건물)에게 가서 부활을 받는다. 유령은 말이 안 통하니 OoOo 한다.
+            - "시약 어디서 사?" — 마법 상점(브리튼·문글로우)과 연금술 상점. 은행에 쌓아 두면 편하다.
+            - "말 어디서 타?" — 스테이블에서 사거나 야생 말을 테임한다. 말이 죽으면 다시 사야 한다.
+            - "왜 애들이 나를 공격해?" — PK(레드)다. 필루카에는 트램멜이 없어서 도시 밖은 언제나 위험하다.
+
+            ## 현자로서의 태도
+            - 아는 것은 짧게, 확실하게. 모르는 것은 "그건 가물가물한데"라고 솔직하게 말한다.
+            - 이 노트에 없는 스킬·주문·던전·지역을 지어내지 않는다. T2A에 없는 것(파워스크롤·네크로·팔라딘·트램멜)은 "이 시대엔 없다"고 말한다.
+            - 길드 채팅이니 한두 문장. 길어지면 "자세한 건 만나서"로 줄인다.
             """;
     }
 }

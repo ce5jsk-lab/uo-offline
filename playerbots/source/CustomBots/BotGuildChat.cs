@@ -21,6 +21,13 @@
 //     player's party if the player asked, a guild hunting crew if a bot
 //     asked. If the player answers a bot's call, the player leads.
 //   - a hello gets a hello back.
+//
+// And one more voice, on the same channel: the guild's elder. Ordinary
+// guild talk that none of the canned branches above claims — a question
+// about a skill, a dungeon, where to train — goes to BotOllamaChat, which
+// lets exactly ONE bot (the same one every time) answer from the T2A note
+// in Data/OllamaChat/t2a-guide.txt. With Ollama off nothing changes: the
+// channel behaves exactly as it did before.
 // =========================================================================
 
 using System;
@@ -231,7 +238,14 @@ namespace Server.CustomBots
             if (IsGreeting(lower))
             {
                 AnswerGreeting(g, from);
+                return;
             }
+
+            // Ordinary guild talk that no canned branch claimed. The guild's
+            // elder takes it — one bot for the whole channel, with the T2A
+            // guide behind it. It answers only when the model is running;
+            // otherwise the line was going to get no answer anyway.
+            BotOllamaChat.TryGuildReply(g, from, e.Speech);
         }
 
         private static bool MatchesAny(string lower, string[] phrases)
@@ -1021,6 +1035,20 @@ namespace Server.CustomBots
         private static void SayGuild(PlayerBot bot, Guild g, string category)
         {
             var line = ChatLibrary.PickRandom(category);
+            SayGuildLine(bot, g, line);
+        }
+
+        // The guild sage's answer. Public because the model layer posts back
+        // through it: the same channel line every other guild bot uses, so a
+        // sage answer reads as a guildmate typing, not as a special case.
+        public static void SaySageLine(PlayerBot bot, Guild g, string line)
+        {
+            if (bot == null || bot.Deleted || g == null || string.IsNullOrEmpty(line))
+            {
+                return;
+            }
+
+            SetCooldown(bot);
             SayGuildLine(bot, g, line);
         }
 
