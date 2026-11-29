@@ -315,3 +315,56 @@ is no longer deleted 10 seconds after load. It decays and falls on its own.
   - !RestrictDecay)
   + !RestrictDecay && !CanDecay)
 Bot house spots leave a few houses with no owner on purpose (BotVendorHouses).
+
+
+Stock-file patch: AOS item properties work on T2A for GM-made items (2026-11-30)
+---------------------------------------------------------------------------------
+AosAttributes.GetValue opened with "if (!Core.AOS) return 0;", and the same
+early return sat in BaseAttributes.GetValue, which is where one item's own
+attribute is read. On a T2A shard that made every AOS property dead twice
+over: [set attributes.lowerreagentcost 100 stored 100 on the ring, [get
+read it back as 0, [props listed nothing, and reagents kept coming out of
+the pack. Patch in:
+
+  Projects/UOContent/Misc/AOS.cs  (~line 621 and ~line 1614)
+
+  (1) the guard at the top of AosAttributes.GetValue is gone
+  (2) in BaseAttributes.GetValue:
+        - if (!Core.AOS)
+        + if (!Core.AOS && this is not AosAttributes)
+
+Nothing else moves. T2A loot (LootPack), treasure map chests, the smith and
+tailor runic paths and the T2A quest rewards only write AOS properties when
+Core.AOS, and the one path that does not, a scribe-made spellbook, is a
+Samurai Empire craft entry, so a stock T2A item still has no attribute to
+read and the shard's balance stays where it was. What starts counting is
+what a GM set by hand.
+
+GM use, in game. Point at the item, then:
+
+  [set attributes.lowerreagentcost 100    reagents never consumed
+  [set attributes.lowermanacost 40        mana cost -40% (the AOS cap)
+  [set attributes.castspeed 2             faster casting 2 (cap 2 for
+                                          magery and necromancy, 4 for the
+                                          other spell schools)
+  [set attributes.spelldamage 50          spell damage +50%
+  [set attributes.weapondamage 50         melee damage +50%
+  [set attributes.weaponspeed 60          swing speed +60%
+  [set attributes.bonusmana 20            +20 max mana
+  [set attributes.bonusstr 10             +10 str on a ring, jewel,
+                                          clothing, spellbook, quiver or
+                                          talisman
+
+Also live on T2A: regenhits, regenstam, regenmana, bonusstam, enhancepotions,
+nightsight. Values are saved with the world and now show in [props.
+
+Deliberately inert on T2A, because the code that would use them sits behind
+its own era check: attackchance and defendchance (the hit-chance math only
+takes its AOS branch), bonushits (HitsMax likewise), reflectphysical (the
+AOS damage routine hands off to plain Damage before reflecting), castrecovery
+(recovery is a flat 0.75s in this era, not the AOS formula), and the
+weaponattributes.* and armorattributes.* sets (AOS combat procs that the T2A
+damage and armor code never reaches). Setting them is harmless, only useless.
+
+If deploying playerbots onto a fresh ModernUO clone, re-apply this or an
+item a GM dresses up stays a decoration.
