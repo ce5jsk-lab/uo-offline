@@ -70,12 +70,30 @@ wrong:
 | `maxCallsPerMinute` | `12` | bank-full-of-players ceiling; past it you get shrugs |
 | `maxReplyChars` | `240` | one overhead line, not a paragraph |
 | `temperature` | `0.8` | how loose the answers are |
-| `numPredict` | `120` | token cap per answer — the single biggest lever on latency |
+| `numPredict` | `200` | token cap per answer — the single biggest lever on latency |
+| `think` | `false` | ask the model not to spend its budget on a reasoning trace |
 | `keepAlive` | `"10m"` | how long Ollama keeps the model in VRAM between lines |
 | `logToConsole` | `true` | the `[ollama]` lines |
 
 Environment variables override the file for a one-off try:
-`UO_OLLAMA_ENABLED`, `UO_OLLAMA_ENDPOINT`, `UO_OLLAMA_MODEL`, `UO_OLLAMA_TIMEOUT`.
+`UO_OLLAMA_ENABLED`, `UO_OLLAMA_ENDPOINT`, `UO_OLLAMA_MODEL`, `UO_OLLAMA_TIMEOUT`,
+`UO_OLLAMA_THINK`.
+
+### Thinking models
+
+`gemma4:12b` and its kind can reason before answering. Their reasoning comes back in
+Ollama's `message.thinking`, separate from `message.content`. With a short
+`numPredict`, the reasoning eats the whole budget and `message.content` is `""` — the
+bot then shrugs for no visible reason.
+
+So every request carries `"think": false`. A model that rejects the field (Ollama
+answers HTTP 400 `"…" does not support thinking`, which happens when the config says
+`"think": true` on a model without thinking support) is sent once more without it and
+is remembered for the rest of the session — one extra round trip, then never again.
+`[OllamaChat` shows which state the current model is in, and `[OllamaChat test`
+reports a blank answer as a diagnosis rather than an empty line:
+
+    Ollama test result: empty reply — 412 chars went to message.thinking (set "think": false)
 
 ### Speed
 

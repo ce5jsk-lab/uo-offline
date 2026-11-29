@@ -32,7 +32,14 @@
 // Settings live in Distribution/Data/OllamaChat/config.json (written with
 // defaults on first start). Environment variables override it for a quick
 // try: UO_OLLAMA_ENABLED, UO_OLLAMA_ENDPOINT, UO_OLLAMA_MODEL,
-// UO_OLLAMA_TIMEOUT.
+// UO_OLLAMA_TIMEOUT, UO_OLLAMA_THINK.
+//
+// Thinking models: gemma4:12b and its kind reason in message.thinking and,
+// when the token budget runs out before the answer starts, hand back
+// message.content as "" — a silent canned reply. So every request carries
+// "think": false (config key "think"), and a model that rejects the field
+// outright (HTTP 400 "does not support thinking") is asked once more without
+// it and remembered for the rest of the session.
 //
 //   [OllamaChat           — status: on/off, endpoint, model, counters
 //   [OllamaChat on|off    — toggle at runtime (this session only)
@@ -42,6 +49,7 @@
 
 using System;
 using System.Buffers;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
@@ -81,13 +89,21 @@ namespace Server.CustomBots
         private static int _maxCallsPerMinute = 12;
         private static int _maxReplyChars = 240;
         private static double _temperature = 0.8;
-        private static int _numPredict = 120;
+        private static int _numPredict = 200;
+        private static bool _think = false;
         private static string _keepAlive = "10m";
         private static bool _logToConsole = true;
 
         private static string _configPath;
         private static bool _loaded;
         private static HttpClient _http;
+
+        // ---- shared with the request threads ---------------------------
+        // Models that answered HTTP 400 to "think" once. The field is left
+        // out for them from then on, so nobody pays that round trip twice.
+        // Keyed by model name because [OllamaChat reload can change it.
+        private static readonly ConcurrentDictionary<string, byte> _noThinkModels =
+            new(StringComparer.OrdinalIgnoreCase);
 
         // ---- runtime state — MAIN THREAD ONLY ---------------------------
         private static readonly Dictionary<Serial, DateTime> _lastAskAt = new();
@@ -118,6 +134,17 @@ namespace Server.CustomBots
                 FromBot = fromBot;
                 Text = text;
             }
+        }
+
+        // What one /api/chat exchange came back with, already read out: the
+        // text to say (null when the answer carried none), the reason when
+        // there is none, and how long to stay quiet when the problem is the
+        // server rather than the sentence.
+        private sealed class ChatReply
+        {
+            public string Text;          // message.content; "" when blank
+            public string Problem;       // null when Text is usable
+            public int CoolDownSeconds;
         }
 
         // -------------------------------------------------------------------
@@ -166,6 +193,7 @@ namespace Server.CustomBots
                     _maxReplyChars = Int(root, "maxReplyChars", _maxReplyChars);
                     _temperature = Num(root, "temperature", _temperature);
                     _numPredict = Int(root, "numPredict", _numPredict);
+                    _think = Bool(root, "think", _think);
                     _keepAlive = Str(root, "keepAlive", _keepAlive);
                     _logToConsole = Bool(root, "logToConsole", _logToConsole);
                 }
@@ -183,6 +211,7 @@ namespace Server.CustomBots
             _endpoint = EnvStr("UO_OLLAMA_ENDPOINT", _endpoint);
             _model = EnvStr("UO_OLLAMA_MODEL", _model);
             _timeoutSeconds = EnvInt("UO_OLLAMA_TIMEOUT", _timeoutSeconds);
+            _think = EnvBool("UO_OLLAMA_THINK", _think);
 
             // Clamp to values that cannot hurt the server.
             _timeoutSeconds = Math.Clamp(_timeoutSeconds, 2, 120);
@@ -235,7 +264,8 @@ namespace Server.CustomBots
             _maxCallsPerMinute = 12;
             _maxReplyChars = 240;
             _temperature = 0.8;
-            _numPredict = 120;
+            _numPredict = 200;
+            _think = false;
             _keepAlive = "10m";
             _logToConsole = true;
         }
@@ -476,22 +506,63 @@ namespace Server.CustomBots
             string speakerName,
             string fallbackCategory)
         {
-            string text = null;
-            string problem = null;
-            int coolDownSeconds = 0;
+            // Snapshot the connection HERE, before the first await: [OllamaChat
+            // reload can swap the client and the endpoint mid-request, and
+            // this request belongs to the settings it was built with.
             var http = _http;
+            var endpoint = _endpoint;
+
+            var reply = await PostChatAsync(http, endpoint, system, turns, speech)
+                .ConfigureAwait(false);
+
+            // Sanitize turns a blank, meta or otherwise unusable answer into
+            // null, which Complete handles as the silent canned fallback.
+            var text = reply.Text == null ? null : Sanitize(reply.Text, botName);
+
+            OnMainThread(() => Complete(
+                bot, speaker, botName, speakerName, speech, text,
+                fallbackCategory, reply.Problem, reply.CoolDownSeconds));
+        }
+
+        // -------------------------------------------------------------------
+        // PostChatAsync — one /api/chat exchange, with the thinking retry.
+        //
+        // Every request asks for "think": false, because a Thinking model
+        // otherwise spends the whole num_predict budget in message.thinking
+        // and answers with "". A model that does not know the field at all
+        // (or has thinking on in a config that says true) rejects it with
+        // HTTP 400 "does not support thinking"; then it is sent once more
+        // without the field and skipped for that model for the session.
+        //
+        // Runs off the world thread; returns everything the caller needs as
+        // plain values, so nothing here touches a Mobile.
+        // -------------------------------------------------------------------
+        private static async Task<ChatReply> PostChatAsync(
+            HttpClient http,
+            string endpoint,
+            string system,
+            List<Turn> turns,
+            string speech)
+        {
+            var reply = new ChatReply();
+
+            if (http == null)
+            {
+                reply.Problem = "no http client";
+                return reply;
+            }
+
+            var model = _model;
+            var withThink = !_noThinkModels.ContainsKey(model);
 
             try
             {
-                if (http == null)
+                // At most two trips: with "think", then once without it.
+                while (true)
                 {
-                    problem = "no http client";
-                }
-                else
-                {
-                    var body = BuildBody(system, turns, speech);
+                    var body = BuildBody(system, turns, speech, withThink);
 
-                    using var request = new HttpRequestMessage(HttpMethod.Post, _endpoint);
+                    using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
                     request.Content = new ByteArrayContent(body);
                     request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
@@ -501,48 +572,69 @@ namespace Server.CustomBots
 
                     var payload = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
 
-                    if (!response.IsSuccessStatusCode)
+                    if (response.IsSuccessStatusCode)
                     {
-                        var detail = ExtractError(payload);
-                        problem = detail == null
-                            ? $"HTTP {(int)response.StatusCode}"
-                            : $"HTTP {(int)response.StatusCode}: {detail}";
-                        // A wrong model name or a wedged server will not fix
-                        // itself on the next sentence; stop hammering it.
-                        coolDownSeconds = 60;
-                    }
-                    else
-                    {
-                        text = Sanitize(ExtractContent(payload), botName);
-                        if (string.IsNullOrEmpty(text))
+                        reply.Text = ExtractContent(payload) ?? "";
+                        if (string.IsNullOrWhiteSpace(reply.Text))
                         {
-                            problem = "empty reply";
+                            // Not a blank line on the admin's screen: say
+                            // which of the two empty answers this was.
+                            var thinking = ExtractThinking(payload);
+                            reply.Problem = string.IsNullOrEmpty(thinking)
+                                ? "empty reply — message.content was blank (check the model)"
+                                : _think
+                                    ? $"empty reply — {thinking.Length} chars went to message.thinking (set \"think\": false)"
+                                    : $"empty reply — {thinking.Length} chars went to message.thinking even with \"think\": false";
                         }
+                        return reply;
                     }
+
+                    var detail = ExtractError(payload);
+
+                    // The model refused the thinking switch itself. Drop the
+                    // field and ask again; a 400 for any other reason will
+                    // fail the same way and be reported below.
+                    if (withThink && (int)response.StatusCode == 400)
+                    {
+                        _noThinkModels[model] = 0;
+                        withThink = false;
+                        if (_logToConsole)
+                        {
+                            Console.WriteLine(
+                                $"[ollama] {model} refused \"think\" ({detail ?? "HTTP 400"}) — retrying without it");
+                        }
+                        continue;
+                    }
+
+                    reply.Problem = detail == null
+                        ? $"HTTP {(int)response.StatusCode}"
+                        : $"HTTP {(int)response.StatusCode}: {detail}";
+                    // A wrong model name or a wedged server will not fix
+                    // itself on the next sentence; stop hammering it.
+                    reply.CoolDownSeconds = 60;
+                    return reply;
                 }
             }
             catch (TaskCanceledException)
             {
                 // HttpClient.Timeout — the model was still warming up, or the
                 // whole 12B is too slow for this box.
-                problem = $"timed out after {_timeoutSeconds}s";
-                coolDownSeconds = 45;
+                reply.Problem = $"timed out after {_timeoutSeconds}s";
+                reply.CoolDownSeconds = 45;
             }
             catch (HttpRequestException ex)
             {
                 // Ollama not running, or not on this port. This is the normal
                 // state for most installs, so it stays quiet and cheap.
-                problem = ex.Message;
-                coolDownSeconds = 45;
+                reply.Problem = ex.Message;
+                reply.CoolDownSeconds = 45;
             }
             catch (Exception ex)
             {
-                problem = $"{ex.GetType().Name}: {ex.Message}";
+                reply.Problem = $"{ex.GetType().Name}: {ex.Message}";
             }
 
-            OnMainThread(() => Complete(
-                bot, speaker, botName, speakerName, speech, text,
-                fallbackCategory, problem, coolDownSeconds));
+            return reply;
         }
 
         // -------------------------------------------------------------------
@@ -679,7 +771,7 @@ namespace Server.CustomBots
         // Utf8JsonWriter rather than reflection-based serialization, so
         // nothing here depends on trimming or on a source-generated context.
         // -------------------------------------------------------------------
-        private static byte[] BuildBody(string system, List<Turn> turns, string speech)
+        private static byte[] BuildBody(string system, List<Turn> turns, string speech, bool withThink)
         {
             var buffer = new ArrayBufferWriter<byte>(1024);
 
@@ -688,6 +780,12 @@ namespace Server.CustomBots
                 w.WriteStartObject();
                 w.WriteString("model", _model);
                 w.WriteBoolean("stream", false);
+                if (withThink)
+                {
+                    // Root-level switch, not under options: this is what
+                    // keeps a Thinking model from answering with "".
+                    w.WriteBoolean("think", _think);
+                }
                 if (!string.IsNullOrWhiteSpace(_keepAlive))
                 {
                     w.WriteString("keep_alive", _keepAlive);
@@ -746,6 +844,32 @@ namespace Server.CustomBots
             {
                 // Not JSON at all: a proxy error page, or the port answering
                 // with something else entirely.
+            }
+
+            return null;
+        }
+
+        // message.thinking — a Thinking model's reasoning trace, kept apart
+        // from the answer. Only read to explain an empty message.content.
+        private static string ExtractThinking(byte[] payload)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(payload);
+                var root = doc.RootElement;
+
+                if (root.ValueKind == JsonValueKind.Object &&
+                    root.TryGetProperty("message", out var message) &&
+                    message.ValueKind == JsonValueKind.Object &&
+                    message.TryGetProperty("thinking", out var thinking) &&
+                    thinking.ValueKind == JsonValueKind.String)
+                {
+                    return thinking.GetString();
+                }
+            }
+            catch (JsonException)
+            {
+                // Same as ExtractContent: not JSON, nothing to explain.
             }
 
             return null;
@@ -1186,6 +1310,9 @@ namespace Server.CustomBots
             from.SendMessage(0x35, $"  endpoint: {_endpoint}");
             from.SendMessage(0x35, $"  model: {_model} (timeout {_timeoutSeconds}s, keep_alive {_keepAlive})");
             from.SendMessage(0x35,
+                $"  thinking: {(_think ? "on" : "off")}" +
+                (_noThinkModels.ContainsKey(_model) ? " — model refused the field, omitted" : ""));
+            from.SendMessage(0x35,
                 $"  asked {_asked} · answered {_answered} · canned fallback {_fellBack} · skipped {_skipped}");
             from.SendMessage(0x35,
                 $"  limits: range {_range}, 1 per {_minSecondsPerBot:0.#}s per bot, " +
@@ -1217,52 +1344,36 @@ namespace Server.CustomBots
 
         // A one-shot request straight from the admin, bypassing every gate,
         // so "the bots just shrug" can be told apart from "Ollama is down".
+        // It goes through the same PostChatAsync the bots use, thinking
+        // retry included, so what answers here is what would answer in play.
         private static void RunTest(Mobile from, string text)
         {
             var serial = from.Serial;
             var system = "You are a player character on a 1999 Ultima Online shard. " +
                          "Answer in one short sentence, casually, in character.";
             var http = _http;
+            var endpoint = _endpoint;
+            var model = _model;
 
-            from.SendMessage(0x35, $"Ollama test → {_model}: \"{text}\"");
+            from.SendMessage(0x35, $"Ollama test → {model}: \"{text}\"");
             Console.WriteLine($"[ollama] test from {from.Name}: {text}");
 
             _ = Task.Run(async () =>
             {
-                string result;
-                try
-                {
-                    if (http == null)
-                    {
-                        result = "no http client";
-                    }
-                    else
-                    {
-                        var body = BuildBody(system, null, text);
-                        using var request = new HttpRequestMessage(HttpMethod.Post, _endpoint);
-                        request.Content = new ByteArrayContent(body);
-                        request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+                var reply = await PostChatAsync(http, endpoint, system, null, text)
+                    .ConfigureAwait(false);
 
-                        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseContentRead)
-                            .ConfigureAwait(false);
-                        var payload = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                // Never print a bare "Ollama test result: " again: a blank
+                // content is reported as the diagnosis it is.
+                var result = !string.IsNullOrWhiteSpace(reply.Text)
+                    ? reply.Text
+                    : reply.Problem ?? "(empty reply — check thinking/model)";
 
-                        result = response.IsSuccessStatusCode
-                            ? ExtractContent(payload) ?? "(empty reply)"
-                            : ExtractError(payload) ?? $"HTTP {(int)response.StatusCode}";
-                    }
-                }
-                catch (Exception ex)
-                {
-                    result = $"{ex.GetType().Name}: {ex.Message}";
-                }
-
-                var final = result;
                 OnMainThread(() =>
                 {
                     var admin = World.FindMobile(serial);
-                    admin?.SendMessage(0x35, $"Ollama test result: {Clip(final, 300)}");
-                    Console.WriteLine($"[ollama] test result: {final}");
+                    admin?.SendMessage(0x35, $"Ollama test result: {Clip(result, 300)}");
+                    Console.WriteLine($"[ollama] test result: {result}");
                 });
             });
         }
@@ -1285,7 +1396,8 @@ namespace Server.CustomBots
               "maxCallsPerMinute": 12,
               "maxReplyChars": 240,
               "temperature": 0.8,
-              "numPredict": 120,
+              "numPredict": 200,
+              "think": false,
               "keepAlive": "10m",
               "logToConsole": true
             }
