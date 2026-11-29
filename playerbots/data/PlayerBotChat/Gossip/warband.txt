@@ -1,5 +1,5 @@
-{actor} led a war band out toward {other} {when}
-saw shields marching for {other}. stay clear
-a war band left for {other} {when}
-{actor}'s squad went hunting the enemy near {other}
-patrols out toward {other}. keep your head down
+{actor}가 전쟁 부대 끌고 {other} 쪽으로 나갔대 {when}
+방패 든 놈들 {other}로 행군하던데. 피해
+전쟁 부대 {other}로 떠났대 {when}
+{actor} 분대가 {other} 근처로 적 사냥 나갔대
+{other} 쪽으로 순찰 나갔대. 고개 숙이고 있어

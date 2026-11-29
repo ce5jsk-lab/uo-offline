@@ -1,12 +1,12 @@
-# guild_ask_group.txt — a guildmate asking the guild for a group. The
-# other guild bots answer and recall to the asker.
-# Lines starting with # are comments. Blank lines ignored.
+# guild_ask_group.txt — 길드에 파티 좀 하자고 묻는 길드원.
+# 다른 길드 봇들이 대답하고 부른 사람에게 리콜 온다.
+# '#'으로 시작하는 줄은 주석. 빈 줄은 무시.
 
-anyone wanna group up
-anyone want to hunt
-lfg, anyone
-wanna group up and hit a dungeon
-anyone up for a dungeon run
-group up?
-who wants to hunt
-lets go hunt something
+같이 할 사람?
+사냥 갈 사람 있음
+파티 구함, 아무나
+같이 던전 갈 사람
+던전 한 판 갈 사람?
+파티 할까?
+사냥 갈 사람?
+뭐라도 잡으러 가자

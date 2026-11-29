@@ -1,7 +1,7 @@
-# buy_open.txt — the trade window opens, bot's coin already on the table. {item} {price}.
+# buy_open.txt — 거래창이 열리고, 봇 돈은 이미 올라가 있다. {item} {price}.
 
-{price}, its all there
-gold is on my side
-{price} for the {item}
-theres the coin
-{price}, count it
+{price}, 다 있음
+골드 내 쪽에 올려놨어
+{item} {price} 맞지
+돈 여기 있어
+{price}, 세어봐

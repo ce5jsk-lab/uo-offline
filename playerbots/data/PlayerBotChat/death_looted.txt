@@ -1,13 +1,13 @@
-# death_looted.txt — the corpse rotted or someone emptied it. Rare
-# all-caps drama is era-correct here.
+# death_looted.txt — 시체가 썩었거나 누가 다 털었을 때. 이 시대
+# 대문자 드라마는 이럴 때다.
 
-WHO LOOTED MY CORPSE
-someone took all my stuff!!
-my corpse rotted. lost everything
-great. naked again
-lost everything AGAIN
-i had a vanq on that corpse
-dry looted. of course
-some1 looted me, real nice
-this server i swear
-whoever took my stuff, karma will get you
+내 시체 누가 털었어!!
+누가 내 템 다 가져갔어!!
+시체 없어졌다. 다 잃었어
+좋네. 또 벗고 시작
+또 다 잃었어!!
+그 시체에 밴퀴 있었는데
+싹 털렸네. 그럴 줄 알았어
+누가 날 털었네, 참 고맙다
+이 서버 진짜
+내 거 가져간 놈, 언젠가 맞는다

@@ -1,4 +1,4 @@
-{other} took me down in the war at {place}
-fell to {other} at {place}. the war goes on
-{other} got me {when}. next time the shield holds
-lost to {other} at {place}. rematch soon
+{place} 전쟁에서 {other}한테 당했어
+{place}에서 {other}한테 졌어. 전쟁은 계속된다
+{other}한테 당했어 {when}. 다음엔 방패가 버틴다
+{place}에서 {other}한테 졌어. 곧 리매치다

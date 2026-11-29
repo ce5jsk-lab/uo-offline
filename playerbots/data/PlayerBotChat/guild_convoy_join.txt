@@ -1,12 +1,12 @@
-# guild_convoy_join.txt — a guildmate answering the convoy call.
+# guild_convoy_join.txt — 원정 부름에 대답하는 길드원.
 
-count me in
-guild business, im there
-walking with you
-give me a moment, coming
-wouldnt miss it
-im with you
-sure, beats standing here
-right behind you
-guild trip? im in
-sure im coming
+나도 낀다
+길드 일이면 가야지
+같이 간다
+잠깐만, 지금 가
+이거 안 빠지지
+나도 같이 간다
+콜, 여기 서 있는 것보다 낫지
+바로 뒤에 있다
+길드 원정? 나 감
+ㅇㅇ 간다

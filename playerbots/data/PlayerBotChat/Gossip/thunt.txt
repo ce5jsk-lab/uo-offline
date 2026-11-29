@@ -1,5 +1,5 @@
-{actor} dug up a real chest {when}
-heard {actor} found buried gold. guardians and all
-{actor} came back from a dig with a full pack {when}
-they say {actor}s map was real
-{actor} fought off a pack of undead over a chest
+{actor}가 진짜 상자 파냈대 {when}
+{actor}가 묻힌 금 찾았대. 수호자까지 나왔다던데
+{actor} 땅 파고 가방 꽉 채워 돌아왔대 {when}
+{actor} 지도가 진짜였다더라
+{actor}가 상자 놓고 언데드 떼랑 싸웠대

@@ -1,10 +1,10 @@
-# red_alert.txt — a civilian spots a murderer. {place} = where (upper-cased).
+# red_alert.txt — 시민이 살인자를 발견했다. {place} = 어디인지(대문자 처리됨).
 
-RED AT {place}!!
-RED!! {place}!!
-murderer at {place}, RUN
-pk at {place}!!!
-red red red {place}
-GUARDS... oh right. RED AT {place}
-everyone out of {place}, red hunting
-watch out, red near {place}
+{place}에 레드!!
+레드!! {place}!!
+{place}에 살인자, 도망쳐
+{place}에 피케!!!
+레드 레드 레드 {place}
+가드... 아 맞다. {place}에 레드
+{place}에서 다들 나와, 레드 사냥 중
+조심해, {place} 근처에 레드

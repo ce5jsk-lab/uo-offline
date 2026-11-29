@@ -1,9 +1,9 @@
-# shop_counter.txt — countering a player's offer. {price}.
+# shop_counter.txt — 유저가 부른 값에 되받아치는 말. {price}.
 
-{price} is as low as i go
-cant do that. {price}
-meet me at {price}
-{price} and its yours
-make it {price}
-nah. {price}
-{price}, cmon its worth it
+{price}까지만 내려갈 수 있어
+그건 안 되고. {price}
+{price}에 맞춰줘
+{price}면 네 거
+{price}로 하자
+아니. {price}
+{price}, 이 정도면 값어치 있지

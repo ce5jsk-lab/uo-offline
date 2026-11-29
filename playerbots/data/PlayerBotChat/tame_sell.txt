@@ -1,6 +1,6 @@
-# tame_sell.txt — hawking the pet in town. {pet} = creature name.
-selling {pet}, 2k firm
-who wants {pet}? fresh tamed, good temper
-{pet} for sale! carries packs, doesnt bite. much
-tamed this beauty myself, make me an offer
-pet for sale, going cheap, wife says it cant stay
+# tame_sell.txt — 마을에서 길든 펫을 팔 때. {pet} = 생물 이름.
+{pet} 팜, 2천 고정
+{pet} 살 사람? 방금 길들였음, 성질 좋음
+{pet} 팝니다! 짐 잘 나름, 별로 안 물어요
+이거 내가 직접 길들였어, 값 불러봐
+펫 팜, 싸게 감, 와이프가 못 들인대

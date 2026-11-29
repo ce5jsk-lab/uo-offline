@@ -1,9 +1,9 @@
-# gather_haul.txt — shift's over, shouldering the load for town.
+# gather_haul.txt — 작업 끝, 마을로 들고 갈 짐을 질 때.
 
-thats a full load
-right, to town
-time to sell this lot
-pack's full, heading in
-good enough. town.
-the smith's gonna want this
-lets get paid
+이거 한 짐 꽉 찼네
+좋아, 마을로 간다
+이거 팔러 갈 시간
+주머니 꽉 찼어, 들어간다
+이 정도면 됐다. 마을로
+대장장이가 갖고 싶어 하겠는데
+돈 받으러 가자

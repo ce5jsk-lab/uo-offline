@@ -1,8 +1,8 @@
-# a killer named {count} times already. {other} = killer
-{other} again. thats {count} now
-{other} is up to {count} that i know of. someone do something
-who keeps feeding {other}. {count} kills
-{other} got another one at {place}. {count} this week easy
-{count} people to {other} now. {place} this time
-if you see {other} just recall. not worth it
-{other}. {place}. again. im not going out there
+# 이미 {count}번 불린 킬러. {other} = 킬러
+또 {other}야. 이제 {count}번째
+{other} 내가 아는 것만 {count}인데. 누가 좀 해봐
+누가 자꾸 {other}한테 밥을 주냐. {count}킬이야
+{other} {place}에서 또 잡았대. 이번 주에 {count}은 쉽게 넘네
+{other}한테 이제 {count}명 갔어. 이번엔 {place}
+{other} 보면 그냥 리콜해. 해볼 가치 없어
+{other}. {place}. 또야. 나는 거기 안 나가

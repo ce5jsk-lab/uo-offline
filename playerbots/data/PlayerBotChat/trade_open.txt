@@ -1,8 +1,8 @@
-# trade_open.txt — the seller puts the goods on the table. {item} {price}.
+# trade_open.txt — 판매자가 물건을 올린다. {item} {price}.
 
-{price} for the {item}
-theres the {item}. {price}
+{item} {price}에 드림
+{item} 여기 있음. {price}
 {price}
-put the gold in
-{price} and its yours
-go ahead, {price}
+골드 올려
+{price}면 네 거
+그래, {price}

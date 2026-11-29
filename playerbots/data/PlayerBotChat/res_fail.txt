@@ -1,9 +1,9 @@
-# res_fail.txt — the bandage didn't take.
+# res_fail.txt — 붕대가 안 먹혔을 때.
 
-hm
-didnt take
-again
-hang on
-sec
-ugh
-one more
+음
+안 되네
+다시
+잠깐
+잠시
+아
+한 번 더

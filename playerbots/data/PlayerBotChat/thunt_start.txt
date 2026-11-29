@@ -1,7 +1,7 @@
-# thunt_start.txt — a bot announcing it's setting out on a treasure hunt. T2A era.
-got a map off a dead brigand, going digging
-finally decoded this map, x marks the spot
-treasure map says its out in the wilds, wish me luck
-im off to dig up a chest, dont follow me
-bought a map off some fisherman, probably fake but eh
-this map better be real, paid 200 for it
+# thunt_start.txt — 보물찾기 나선다고 알리는 봇. T2A 시절.
+죽은 강도한테 지도 얻었음, 파러 감
+드디어 해독했어, 여기가 X 자리
+지도 보니 야생 쪽이래, 잘 되라고 해줘
+상자 하나 파러 감, 따라오지 마
+어떤 낚시꾼한테 지도 샀는데, 짝퉁 같지만 뭐
+이 지도는 진짜여야 하는데, 200골드 줬어

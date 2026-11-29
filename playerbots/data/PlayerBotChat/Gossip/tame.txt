@@ -1,4 +1,4 @@
-{actor} tamed {other} out in the wilds {when}
-saw {actor} walk {other} right down the high street
-{actor} talked {other} into following. took a few tries
-heard {actor} got bit twice before {other} gave in
+{actor}가 야생에서 {other} 길들였대 {when}
+{actor}가 {other} 끌고 큰길 내려가는 거 봤어
+{actor}가 몇 번 만에 {other} 설득해서 따라오게 했대
+{actor} {other}한테 두 번 물리고 나서야 됐다더라

@@ -1,4 +1,4 @@
-{actor} beat {other} in a duel at {place}
-did you see the duel at {place}? {actor} won
-{actor} and {other} dueled at {place}. {actor} took it
-{other} lost to {actor} outside {place}. wants a rematch
+{place} 결투에서 {actor}가 {other} 이겼대
+{place} 결투 봤어? {actor}가 이겼어
+{actor}랑 {other}가 {place}에서 결투했는데 {actor}가 가져갔어
+{other}가 {place} 밖에서 {actor}한테 졌대. 리매치 하재

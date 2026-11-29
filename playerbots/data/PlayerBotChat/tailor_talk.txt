@@ -1,18 +1,18 @@
-# tailor_talk.txt — a tailor at the shop. T2A era, player-typed.
-# Tailor lines ONLY.
+# tailor_talk.txt — 상점의 재단사. T2A 시절, 유저가 직접 치던 말투.
+# 재단사 대사만.
 
-gm tailor, leather and cloth
-fine clothing, any color
-dyed cloaks, pick your color
-wtb hides and leather
-wts fancy shirts, gm made
-studded suits made to order
-wts leather armor, full sets
-need cloth, buying bolts
-sandals and caps, cheap
-your robe looks torn, i can fix that
-new dye tub colors in
-this stitching is perfect
-wts gm studded, my mark on it
-measurements take a minute, hold still
-cloaks for winter, going fast
+GM 재단사, 가죽이랑 천 다 함
+좋은 옷, 색깔 원하는 대로
+염색한 망토 있음, 색 골라
+WTB 생가죽이랑 가죽
+WTS 고급 셔츠, GM제
+스터드 세트 주문제작 함
+WTS 가죽 갑옷, 풀세트
+천 필요, 통째로 삼
+샌들, 모자 싸게 팜
+네 로브 찢어졌네, 고쳐줄 수 있어
+새 염색통 색 들어왔음
+이 박음질 완벽한데
+WTS GM 스터드, 내 표 있음
+치수 재는 데 1분 걸려, 가만히 있어
+겨울용 망토, 빨리 나감

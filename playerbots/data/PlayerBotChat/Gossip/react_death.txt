@@ -1,6 +1,6 @@
-{place}? what were they doing there
-did anyone res them
-was it {other}? {other} got me once
-thats the second one there this week
-i keep telling people not to go alone
-poor {actor}
+{place}? 거기서 뭐 했대
+누가 리스 해줬어
+{other}였어? 나도 {other}한테 당한 적 있어
+이번 주에 거기서 벌써 두 번째네
+혼자 가지 말라고 몇 번이나 말했는데
+{actor} 불쌍하네

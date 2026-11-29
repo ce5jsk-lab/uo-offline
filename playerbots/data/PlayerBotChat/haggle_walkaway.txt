@@ -1,9 +1,9 @@
-# haggle_walkaway.txt — the buyer gives up.
+# haggle_walkaway.txt — 구매자가 포기한다.
 
-nvm
-too much
-ill pass
-nah forget it
-ill find it cheaper
-nty
-later
+아니다
+너무 비싸
+패스
+까먹어라
+더 싼 데서 찾을게
+ㄴㄴ
+나중에

@@ -1,9 +1,9 @@
-# haggle_offer.txt — the buyer names a lower one. {price}.
+# haggle_offer.txt — 구매자가 더 낮은 값을 부른다. {price}.
 
 {price}?
-ill give u {price}
-{price} is all i got
-how bout {price}
+{price}에 해줘
+내 돈은 {price}뿐임
+{price} 어때
 {price}
-ill do {price}
-can u do {price}
+{price}로 하자
+{price} 안 되나

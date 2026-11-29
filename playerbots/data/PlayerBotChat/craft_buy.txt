@@ -1,12 +1,12 @@
-# craft_buy.txt — a crafter buying a gatherer's raw haul in person
-# (the reply beat after gather_deliver).
+# craft_buy.txt — 장인이 채집꾼의 원자재를 직접 사들이는 대사
+# (gather_deliver 다음에 오는 응답).
 
-been waiting on this
-ill take the lot
-good haul. heres your coin
-just in time, i was running dry
-count it, its all there
-finally. shop was empty
-same price as last time
-this'll keep the shop going
-quality load, ill pay fair
+이거 기다렸어
+다 살게
+잘 캤네. 돈 여기
+마침 잘 왔네, 재료 떨어졌었어
+세어봐, 다 있음
+드디어. 가게 텅 비었었어
+지난번이랑 같은 값으로
+이걸로 가게 좀 돌아가겠네
+품질 좋네, 값 제대로 줄게

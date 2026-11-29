@@ -1,27 +1,27 @@
-# session_goodbye.txt — a bot's session is over; last words before it
-# vanishes. Pure 1999: gtg, cya, dinner.
+# session_goodbye.txt — 접속 종료. 사라지기 전 마지막 말.
+# 순수 99년: 밥 먹으러, 잘게, ㅂㅂ.
 
-gtg
-gtg dinner
-gtg bed
-g2g
-cya
-cya all
-cya tomorrow
-later all
-im out
-im off
-night all
-gotta log
-gotta go, dinner
-mom says dinner
-work early tomorrow
-logging, cya
-thats it for me tonight
-off to bed, later
-gtg wife aggro
-peace
-bbl
-afk for the night
-see ya around
-take it easy all
+나 간다
+밥 먹고 올게
+자러 감
+접을게
+ㅂㅂ
+다들 ㅂㅂ
+내일 봐
+나중에 봐 다들
+난 빠진다
+이만 갈게
+다들 잘 자
+접어야겠다
+가야 돼, 밥 먹으래
+엄마가 밥 먹으래
+내일 출근
+접는다, ㅂㅂ
+오늘은 이만
+자러 간다, 나중에 봐
+와이프한테 걸렸다
+평화
+곧 올게
+밤새 자리비움
+또 봐 다들
+다들 편하게 해

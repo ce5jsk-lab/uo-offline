@@ -1,8 +1,8 @@
-# shop_price.txt — player asks the price. {price}.
+# shop_price.txt — 유저가 값 물을 때. {price}.
 
 {price}
-{price} gp
-askin {price}
-{price} for it
-{price}, its clean
-{price}. good deal honestly
+{price} 골드
+부르는 게 {price}
+{price}에 드림
+{price}, 깨끗한 물건임
+{price}. 솔직히 좋은 값이야

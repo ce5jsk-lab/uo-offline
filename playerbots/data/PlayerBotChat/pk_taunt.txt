@@ -1,17 +1,16 @@
-# pk_taunt.txt — lines for PK bots. T2A era. Fired when a PK engages or
-# is hunting. Menacing, period-accurate player-killer trash-talk.
-
-your gold or your life
-gold or die
-drop your loot and run
-give me the gold and u can go
-dont run, it makes it worse
-ez
-sit
-hand it over
-shouldnta come alone
-no guards out here m8
-welcome to felucca
-nothing personal, i need regs
-run and die tired
-ill be taking that
+# pk_taunt.txt — 피케 봇 대사. T2A 시절. 피케가 교전하거나 쫓을 때
+# 나간다. 위협적이고 그 시대 피케 특유의 도발.
+골드인지 목숨인지 골라
+골드 내놓고 살아
+짐 싸서 도망쳐
+골드만 주면 보내줌
+도망치지 마, 더 나빠져
+쉽네
+가만히 있어
+내놔
+혼자 오지 말았어야지
+여기 가드 없다
+펠루카에 온 걸 환영한다
+개인적인 거 아니야, 레지가 필요해서
+도망가다 죽어
+이건 내가 갖는다

@@ -1,16 +1,16 @@
-# landmark_visit.txt - looking around at a landmark drawn in the map editor. T2A era.
+# landmark_visit.txt — 맵 편집기로 그려 넣은 명소를 둘러볼 때. T2A 시절.
 
-never been out here before
-cool spot
-nice view
-wow
-huh neat
-always wanted to see this
-anyone know what this place is
-been meaning to check this out
-heard about this place at the bank
-this is it?
-worth the walk
-not bad
-lol whats this
-ok seen it
+여기 처음 와봐
+자리 좋네
+경치 좋다
+와
+오 신기하네
+이거 보려고 계속 오고 싶었어
+여기 뭐 하는 데인지 아는 사람?
+계속 와보고 싶었던 데야
+은행에서 이 데 이야기 들었어
+여기가 그거야?
+걸어온 보람 있네
+나쁘지 않은데
+ㅋㅋ 이게 뭐야
+봤다

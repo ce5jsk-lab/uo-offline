@@ -1,8 +1,8 @@
-# trade_cancel.txt — the trade window closes with nothing done.
+# trade_cancel.txt — 아무것도 안 하고 거래창이 닫힐 때.
 
-nvm then
-changed ur mind?
-k later
-guess not
-where u going
-fine
+아니다 그럼
+마음 바뀌었어?
+ㅇㅋ 나중에
+그럼 뭐
+어디 가
+됐다

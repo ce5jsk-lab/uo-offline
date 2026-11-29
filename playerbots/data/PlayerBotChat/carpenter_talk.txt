@@ -1,18 +1,18 @@
-# carpenter_talk.txt — a carpenter at the bench. T2A era, player-typed.
-# Carpenter lines ONLY.
+# carpenter_talk.txt — 작업대 앞 목수. T2A 시절, 유저가 직접 치던 말투.
+# 목수 대사만 넣는다.
 
-gm carpenter, good wood
-need boards, lots of boards
-wtb logs, paying fair
-furniture made to order
-wts quarterstaves, gm made
-chairs and stools, cheap
-gnarled staves for mages
-this grain is beautiful
-lutes and harps, ask me
-sawdust everywhere again
-wts gm staff, my mark on it
-tables benches chests, you name it
-any lumberjacks selling
-measure twice cut once
-solid oak, none of that pine rubbish
+GM 목수, 나무는 좋은 거 씀
+판자 필요, 판자 많이
+WTB 통나무, 제값 줌
+가구 주문제작 받음
+WTS 쿼터스태프, GM제
+의자랑 걸상 싸게 팜
+마법사용 옹이진 지팡이 있음
+이 나뭇결 좀 봐
+류트, 하프 필요하면 불러
+또 톱밥이 온 바닥에
+WTS GM 지팡이, 내 표 있음
+탁자, 벤치, 상자 다 됨
+나무 팔 벌목꾼 있음?
+두 번 재고 한 번 벤다
+단단한 참나무만, 소나무 싸구려 안 씀

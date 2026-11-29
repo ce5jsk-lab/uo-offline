@@ -1,50 +1,49 @@
-# wts.txt — Want To Sell lines. T2A era (1998-1999).
-# Period-accurate items: GM weapons, reagents, ingots, hides, leather,
-# bandages, regs (reagents), heavy crossbows, halberds (hally), etc.
-# ICQ numbers are fake; ICQ was the dominant messenger in 1998-99.
+# wts.txt — 팔고 싶다(WTS) 외침. T2A 시절(1998-1999).
+# 그 시대 물건: GM 무기, 레지, 철괴, 생가죽, 가죽, 붕대, 헤비 크로스보우,
+# 할버드(할리) 따위. ICQ 번호는 가짜다. 98~99년엔 ICQ가 대세였다.
 
-WTS GM hally 5k
-WTS GM hally 7k pm me
-WTS GM kryss
-WTS GM katana
-WTS GM heavy xbow 3k
-WTS GM bow
-WTS GM mace
-WTS GM warhammer
-WTS exceptional plate set
-WTS GM mage robe
-WTS regs 3gp each
-WTS regs 2gp ea bulk only
-WTS BM 4gp
-WTS sa 3gp
-WTS ginseng 1gp ea
-WTS mandrake 5gp
-WTS nightshade 2gp
-WTS blood moss 2gp
-WTS spider silk 1gp
-WTS sulfurous ash 1gp
-WTS bandages 100 for 1k
-WTS leather 2gp ea
-WTS hides bulk
-WTS ingots 5gp ea
-WTS lumber bulk pm me
-WTS gold 1k for 950
-WTS small marble house deed pm
-WTS small stone house keys 15k
-WTS tower 100k
-WTS keep no spot
-WTS GM smith
-WTS GM tailor will craft
-WTS GM scribe scrolls
-WTS recall scrolls 50gp ea
-WTS mark scrolls
-WTS gate scrolls 100gp
-WTS magic items pm offers
-WTS exceptional weapons
-WTS magic wand
-WTS rare items pm
-WTS dyed clothing rare hue
-WTS purple cloak
-WTS gm armor full set
-WTS valorite ingots offer
-WTS shadow ingots
+WTS GM 할리 5k
+WTS GM 할리 7k, 쪽지 줘
+WTS GM 크리스
+WTS GM 카타나
+WTS GM 헤비 크로스보우 3k
+WTS GM 활
+WTS GM 메이스
+WTS GM 워해머
+WTS 명품 플레이트 세트
+WTS GM 마법사 로브
+WTS 레지 개당 3골드
+WTS 레지 개당 2골드, 대량만
+WTS 블러드모스 4골드
+WTS 유황재 3골드
+WTS 인삼 개당 1골드
+WTS 만드레이크 5골드
+WTS 나이트쉐이드 2골드
+WTS 블러드모스 2골드
+WTS 거미줄 1골드
+WTS 유황재 1골드
+WTS 붕대 100개 1k
+WTS 가죽 개당 2골드
+WTS 생가죽 대량
+WTS 철괴 개당 5골드
+WTS 목재 대량, 쪽지 줘
+WTS 골드 1k에 950
+WTS 작은 대리석 집 문서, 쪽지
+WTS 작은 돌집 열쇠 15k
+WTS 탑 100k
+WTS 키프, 자리 없음
+WTS GM 대장장이
+WTS GM 재단사, 제작해줌
+WTS GM 서기 스크롤
+WTS 리콜 스크롤 개당 50골드
+WTS 마크 스크롤
+WTS 게이트 스크롤 100골드
+WTS 마법템, 값 쪽지로
+WTS 명품 무기
+WTS 마법 완드
+WTS 희귀템, 쪽지로
+WTS 염색 옷, 희귀 색
+WTS 보라색 망토
+WTS GM 갑옷 풀세트
+WTS 발로라이트 철괴, 값 불러
+WTS 섀도우 철괴

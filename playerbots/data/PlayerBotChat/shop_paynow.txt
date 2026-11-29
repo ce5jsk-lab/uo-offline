@@ -1,8 +1,8 @@
-# shop_paynow.txt — where to put the money. {price} {item}.
+# shop_paynow.txt — 돈을 어디에 두라고 하는지. {price} {item}.
 
-drop the gold on me
-{price}, drop it on me
-drop {price} on me
-gold on me and its urs
-drop the coin on me m8
-{price} on me, ill hand it over
+골드 나한테 떨궈
+{price}, 나한테 떨궈
+{price} 나한테 떨궈
+골드 올리고 물건 받아
+돈 나한테 놓아
+{price} 올리면 넘겨줄게

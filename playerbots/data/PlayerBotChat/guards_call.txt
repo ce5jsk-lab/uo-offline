@@ -1,13 +1,13 @@
-# guards_call.txt — a civilian yells for the watch with a red standing in
-# town. No tokens. Short and panicked: nobody types a sentence for this.
+# guards_call.txt — 마을에 레드가 있는데 가드를 부르는 시민.
+# 토큰 없음. 짧고 당황한 말투. 이걸 문장으로 치는 사람은 없다.
 
-GUARDS
-GUARDS!!
-GUARDS GUARDS GUARDS
-guards!!
-GUARDS HELP
-GUARDS RED IN TOWN
-guards, red here
-someone call guards
-GUARDS!!!
-red in town, GUARDS
+가드!!
+가드!!!
+가드 가드 가드
+가드!
+가드 살려줘
+가드!! 마을에 레드
+가드, 여기 레드 있음
+누가 가드 좀 불러
+가드!!!
+마을에 레드, 가드 불러

@@ -1,9 +1,9 @@
-# buy_toorich.txt — the player's price is out of reach. {price}.
+# buy_toorich.txt — 부른 값이 너무 높을 때. {price}.
 
-way too rich for me
-lol no
-cant afford that sry
-thats more than i got
-gl with that
-not at that price
-nah way too much
+나한테 너무 비싸
+ㅋㅋ 안 됨
+그거 살 돈 없음 ㅈㅅ
+내 돈보다 많아
+그 가격에 팔리면 잘 팔아봐
+그 가격이면 안 사
+ㄴㄴ 너무 비쌈

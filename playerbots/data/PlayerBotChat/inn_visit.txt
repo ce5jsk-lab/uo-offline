@@ -1,7 +1,7 @@
-# inn_visit.txt — a short stop at an inn. T2A era.
+# inn_visit.txt — 여관에 잠깐 들렀을 때. T2A 시절.
 
-good spot to log
-logging at the inn tonight
-safe to log here right?
-anyone else logging here
-inn logout is instant, nice
+여기 좋은 자리네
+오늘은 여관에서 접는다
+여기서 접어도 안전하지?
+여기서 접는 사람 또 있어?
+여관 로그아웃은 바로 되네, 좋다

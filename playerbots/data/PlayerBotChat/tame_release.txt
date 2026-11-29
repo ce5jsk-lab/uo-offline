@@ -1,5 +1,5 @@
-# tame_release.txt — nobody bought it; set it loose. {pet} = creature name.
-cant feed ye. off you go
-no takers. go on, git
-freedoms yours again, beast
-go on then. GO ON
+# tame_release.txt — 산 사람이 없어 풀어줄 때. {pet} = 생물 이름.
+먹일 것도 없는데. 가라
+사는 사람 없네. 가, 꺼져
+다시 자유다, 짐승아
+가. 가라고

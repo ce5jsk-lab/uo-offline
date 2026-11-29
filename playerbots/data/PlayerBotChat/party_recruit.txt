@@ -1,15 +1,15 @@
-# party_recruit.txt — a leader broadcasting for a hunting party.
-# {dungeon} = target dungeon name (lowercase).
+# party_recruit.txt — 파티장이 사냥 파티를 모집하며 외칠 때.
+# {dungeon} = 목표 던전 이름(소문자).
 
-LFG {dungeon} anyone?
-lfg {dungeon}
-anyone want to hunt {dungeon}?
-forming group for {dungeon}, who's in
-need 2-3 for {dungeon}
-{dungeon} run, anyone coming?
-going {dungeon}, lf company
-who wants {dungeon}? good loot
-lf group {dungeon}, leaving soon
-{dungeon} anyone? im tanking
-grp for {dungeon} forming here
-ne1 for {dungeon}?
+{dungeon} 갈 사람?
+{dungeon} 파티 구함
+{dungeon} 사냥 갈 사람?
+{dungeon} 파티 만들고 있다, 낄 사람
+{dungeon}에 두세 명 더 필요
+{dungeon} 한 판, 오는 사람?
+{dungeon} 간다, 동행 구함
+{dungeon} 갈 사람? 룻 좋음
+{dungeon} 파티 구함, 곧 출발
+{dungeon} 아무나? 내가 탱킹함
+{dungeon} 파티 여기서 모인다
+{dungeon} 갈 사람 있나?

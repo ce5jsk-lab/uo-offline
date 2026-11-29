@@ -1,43 +1,44 @@
-# wtb.txt — Want To Buy lines. T2A era.
+# wtb.txt — 사고 싶다(WTB) 외침. T2A 시절.
+# 주의: 각 줄은 반드시 wtb로 시작해야 한다(BotWantAd가 접두어로 판별).
 
-WTB regs
-WTB reg deeds
-WTB bm
-WTB sa bulk
-WTB mandrake bulk
-WTB ginseng
-WTB nightshade
-WTB GM hally
-WTB GM kryss pm
-WTB GM bow
-WTB GM heavy xbow
-WTB exceptional plate
-WTB GM mage robe
-WTB recall scrolls 30gp
-WTB mark runes
-WTB house deed any size
-WTB small stone deed
-WTB tower
-WTB bandages 1000 for 8k
-WTB ingots 4gp
-WTB leather bulk
-WTB hides
-WTB lumber
-WTB exceptional weapons
-WTB magic items pm offers
-WTB scrolls level 5+
-WTB gold cheap
-WTB blank scrolls
-WTB iron ingots bulk
-WTB pet ki rin
-WTB pet nightmare
-WTB tamed horse
-WTB magic kryss
-WTB vanq weapon
-WTB power weapon
-WTB silver weapon
-WTB invul plate
-WTB fortified armor
-WTB potions
-WTB explosion potions
-WTB greater heals
+WTB 레지
+WTB 길드 문서
+WTB 블러드모스
+WTB 유황재 대량
+WTB 만드레이크 대량
+WTB 인삼
+WTB 나이트쉐이드
+WTB GM 할버드
+WTB GM 크리스, 쪽지 줘
+WTB GM 활
+WTB GM 헤비 크로스보우
+WTB 명품 플레이트
+WTB GM 마법사 로브
+WTB 리콜 스크롤 30골드
+WTB 마크 룬
+WTB 집 문서, 크기 상관없음
+WTB 작은 돌집 문서
+WTB 탑
+WTB 붕대 1000개 8k에
+WTB 철괴 4골드
+WTB 가죽 대량
+WTB 생가죽
+WTB 목재
+WTB 명품 무기
+WTB 마법템, 값 쪽지로
+WTB 5서클 이상 스크롤
+WTB 골드 싸게
+WTB 빈 스크롤
+WTB 철괴 대량
+WTB 키린 펫
+WTB 나이트메어 펫
+WTB 길든 말
+WTB 마법 크리스
+WTB 밴퀴 무기
+WTB 파워 무기
+WTB 실버 무기
+WTB 인벌 플레이트
+WTB 포티파이 갑옷
+WTB 포션
+WTB 폭발 포션
+WTB 그힐

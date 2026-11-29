@@ -1,8 +1,8 @@
-# dungeon_find.txt — a crawler pulling a MAGIC item off a corpse. T2A era.
-no way. its magic
-holy... this ones magic
-YES. finally a good drop
-look at this. LOOK at it
-this is why i crawl
-ok that run just paid for itself
-im keeping this one
+# dungeon_find.txt — 던전꾼이 시체에서 마법템을 건졌을 때. T2A 시절.
+말도 안 돼. 마법템이야
+아... 이거 마법템인데
+좋아! 드디어 좋은 거 나왔다
+이거 봐. 봐봐
+이래서 던전 도는 거지
+이번 판은 본전 뽑았네
+이건 내가 갖는다

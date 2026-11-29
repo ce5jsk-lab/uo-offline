@@ -1,7 +1,7 @@
-{actor} took a group to {other} {when}
-{actor} is running {other} with a group
-saw {actor}'s party heading for {other}
-{actor} got a group together for {other}
-theres a hunt on at {other}. {actor} is leading
-missed {actor}'s {other} run. left {when}
-{actor} and friends went to {other}. brave
+{actor}가 파티 끌고 {other} 갔대 {when}
+{actor} 지금 파티로 {other} 도는 중이래
+{actor}네 파티 {other}로 가던데
+{actor}가 {other} 갈 파티 모았대
+{other} 사냥 나갔대. {actor}가 끌고 감
+{actor} {other} 사냥에 못 꼈어. {when} 출발했대
+{actor}랑 친구들 {other} 갔대. 용감하네

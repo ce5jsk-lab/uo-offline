@@ -1,13 +1,13 @@
-# guild_convoy_recruit.txt — a guilded bot calling guildmates to walk
-# a road trip together. {dest} = destination name (lowercase).
+# guild_convoy_recruit.txt — 길드원들을 불러 같이 길 떠나자고 하는 봇.
+# {dest} = 목적지 이름(소문자).
 
-guild trip to {dest}, who walks with me?
-heading to {dest} — guildmates welcome
-any of the guild coming to {dest}?
-guild run to {dest}, form up
-who's for {dest}? guild only
-road to {dest}, guildmates with me
-anyone from the guild headed toward {dest}?
-walking to {dest}, fall in
-guild going {dest}, who else
-{dest} run, guildies come
+길드 {dest} 원정, 같이 갈 사람?
+{dest} 간다, 길드원 환영
+길드에서 {dest} 오는 사람?
+길드 {dest} 출발, 모여
+{dest} 갈 사람? 길드만
+{dest} 가는 길, 길드원 붙어라
+길드에서 {dest} 쪽 가는 사람?
+{dest} 걸어서 간다, 따라와
+길드 {dest} 간다, 또 누구
+{dest} 출발, 길드원들 와라

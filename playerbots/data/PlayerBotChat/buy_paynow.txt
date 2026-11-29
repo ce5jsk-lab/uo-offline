@@ -1,8 +1,8 @@
-# buy_paynow.txt — where to put the goods. {item} {price}.
+# buy_paynow.txt — 물건을 어디에 두라고 하는지. {item} {price}.
 
-drop it on me
-drop the {item} on me
-hand it over and its {price}
-put it on me m8
-drop it on me and ill pay
-{price} ready, drop it
+나한테 떨궈
+{item} 나한테 떨궈
+주면 {price} 바로 줄게
+내 위에 놔
+떨궈주면 바로 계산함
+{price} 준비됐어, 떨궈

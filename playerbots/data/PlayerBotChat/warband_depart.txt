@@ -1,8 +1,8 @@
-# warband_depart.txt — the war band setting out on patrol.
-# {dest} = patrol target name (lowercase).
+# warband_depart.txt — 전쟁 부대가 순찰을 나설 때.
+# {dest} = 순찰 목표 이름(소문자).
 
-move out — {dest}, eyes open
-patrol begins, {dest} first
-moving to {dest}, kill anything with the wrong shield
-{dest} sweep, stay tight
-rolling out to {dest}
+출발, {dest}, 눈 똑바로 떠
+순찰 시작, 첫 목적지 {dest}
+{dest}로 간다, 방패 색 다른 놈은 다 죽여
+{dest} 샅샅이 훑는다, 붙어 다녀
+{dest}로 나간다

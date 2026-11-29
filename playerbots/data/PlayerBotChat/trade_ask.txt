@@ -1,12 +1,12 @@
-# trade_ask.txt — a customer opening a purchase.
+# trade_ask.txt — 손님이 물건을 사려고 말을 걸 때.
 
-how much for a katana
-you got any plate gloves?
-need a new weapon, whats good
-how much for repairs
-what will 500 get me
-got anything magic?
-lemme see your best
-need arrows, lots
-you make shields?
-how much for the lot
+카타나 얼마임
+플레이트 장갑 있음?
+새 무기 필요해, 뭐가 좋아
+수리 얼마야
+500골드로 뭐 살 수 있어
+마법템 있어?
+제일 좋은 거 보여줘
+화살 필요해, 많이
+방패 만드나
+전부 다 얼마야

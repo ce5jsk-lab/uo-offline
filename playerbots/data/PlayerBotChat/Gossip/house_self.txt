@@ -1,5 +1,5 @@
-# the owner telling it.
+# 주인이 직접 하는 말.
 
-placed my house by {place} {when}
-got my own place now, near {place}
-my house is up near {place}, come by
+내 집 {place} 옆에 지었음 {when}
+이제 내 집 생겼어, {place} 근처
+내 집 {place} 근처에 올라갔어, 놀러 와

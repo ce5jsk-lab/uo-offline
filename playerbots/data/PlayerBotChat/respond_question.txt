@@ -1,13 +1,13 @@
-# respond_question.txt — a player asked something nearby; bots are
-# regular players, not tour guides — mostly shrugs.
+# respond_question.txt — 옆에서 뭔가 물었을 때. 봇은 안내 데스크가 아니라
+# 그냥 같이 하는 유저라서 대부분 모른다고 한다.
 
-dunno
-no idea m8
-dont ask me
-not sure
-beats me
-couldnt tell ya
-no clue sry
-ask around the bank
-new here myself lol
-good question
+몰라
+모르겠는데
+나한테 묻지 마
+잘 모르겠어
+나도 몰라
+모름
+몰라 ㅈㅅ
+은행 가서 물어봐
+나도 여기 처음임 ㅋ
+좋은 질문이네

@@ -1,8 +1,8 @@
-# haggle_price.txt — the seller names its number. {price}.
+# haggle_price.txt — 판매자가 자기 값을 부른다. {price}.
 
 {price}
-{price} gp
-{price} for it
-askin {price}
-{price}, its worth more
-{price} and its yours
+{price} 골드
+{price}에 드림
+부르는 게 {price}
+{price}, 이거 더 나가는 물건임
+{price}면 네 거

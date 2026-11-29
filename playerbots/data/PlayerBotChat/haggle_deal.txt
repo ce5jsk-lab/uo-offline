@@ -1,9 +1,9 @@
-# haggle_deal.txt — the seller takes it. {price}.
+# haggle_deal.txt — 판매자가 받아준다. {price}.
 
-deal
-done. {price}
-fine, {price}
-sold
-aight {price}
-ok deal
-yea ok
+콜
+됐다. {price}
+좋아, {price}
+팔았어
+ㅇㅋ {price}
+콜, 거래 성사
+ㅇㅇ 좋아

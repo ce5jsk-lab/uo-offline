@@ -1,19 +1,18 @@
-# ghost.txt — what a dead bot says while haunting. The client garbles
-# ghost speech into OoOoOo for the living anyway, so half of these are
-# pre-garbled and half are real words (visible to anyone with Spirit
-# Speak — or another ghost).
+# ghost.txt — 죽은 봇이 유령으로 떠돌며 하는 말. 클라이언트가 살아 있는
+# 사람에게는 이 말을 OoOoOo로 망가뜨려 보여주기 때문에, 절반은 미리
+# 망가뜨린 것, 절반은 진짜 말이다(스피릿 스픽이 있거나 유령이면 보인다).
 
 OoOoOo
 oOoOoOo
 OoOoOoOoOo
 ooOOoo
 OOoOo oOoO
-res plz
-anyone have a res
-i died
-my corpse is right there
-dont loot me plz
-this sucks
-not again
-wheres a healer
-help
+리스 좀
+리스 해줄 사람
+죽었어
+내 시체 바로 거기 있어
+털지 마 제발
+아 짜증나
+또야
+힐러 어디야
+도와줘

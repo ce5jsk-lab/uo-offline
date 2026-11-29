@@ -1,8 +1,8 @@
-# trade_not_buying.txt — someone tries to sell TO the bot.
+# trade_not_buying.txt — 누가 이 봇한테 팔려고 할 때.
 
-not buying, sry
-im selling not buying
-nah im good
-dont need it
-wrong way round m8
-im the one selling lol
+안 삼, 미안
+나는 파는 쪽이야
+아니다 괜찮아
+필요 없어
+반대로 왔네
+파는 건 나야 ㅋ

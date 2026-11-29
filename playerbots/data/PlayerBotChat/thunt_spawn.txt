@@ -1,8 +1,8 @@
-# thunt_spawn.txt — the guardians erupt from the ground.
+# thunt_spawn.txt — 땅에서 수호자가 솟아날 때.
 
-ambush!!
-knew it was guarded!!
-here they come!!
-oh no. OH NO
-its never just a chest is it
-undead!! its guarded!!
+매복이다!!
+수호자 있는 거 알았어!!
+온다!!
+아 안 돼. 안 돼
+상자만 있고 끝나는 법이 없지
+언데드!! 수호자가 있어!!

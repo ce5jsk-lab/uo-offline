@@ -1,8 +1,8 @@
-# thunt_map_buy.txt — the treasure hunter buying the map. T2A era.
-lemme see that... yeah ill take it
-deal. hand it over
-been looking for one of these
-if its fake im coming back for my gold
-sold. this is literally my job
-ill buy it
-gimme, i can decode these
+# thunt_map_buy.txt — 보물사냥꾼이 지도를 살 때. T2A 시절.
+좀 봐봐... 좋아 살게
+콜. 이리 줘
+이런 거 하나 찾고 있었어
+짝퉁이면 돈 찾으러 올게
+산다. 이게 내 직업이니까
+줘, 이건 내가 해독할 수 있어
+일단 보자... 응, 살게

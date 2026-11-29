@@ -1,10 +1,10 @@
-# the victim telling it. {other} = thief, or "somebody".
+# 당한 사람이 직접 하는 말. {other} = 도둑, 또는 "somebody".
 
-{other} lifted my gold at {place}
-got robbed at {place} {when}. check your packs
-somebody was in my pack at {place}
-{other} stole from me at {place}. wheres a guard when you need one
-lost my regs at {place}. thieves everywhere
-{other} took my gold at {place}. never again
-went afk at {place} for one minute. {other}
-my diamond is gone. {place}. {other}
+{other}가 {place}에서 내 골드 훔쳐갔어
+{place}에서 털렸어 {when}. 가방 조심해
+{place}에서 누가 내 가방 뒤졌어
+{other}가 {place}에서 내 거 훔쳐갔어. 가드가 필요할 때는 없네
+{place}에서 레지 잃었어. 도둑이 어디에나 있네
+{other}가 {place}에서 내 골드 가져갔어. 다신 안 당해
+{place}에서 1분만 잠수 탔는데. {other}
+내 다이아 없어졌어. {place}. {other}

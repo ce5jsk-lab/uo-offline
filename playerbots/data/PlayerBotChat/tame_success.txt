@@ -1,5 +1,5 @@
-# tame_success.txt — the animal submits. {pet} = creature name.
-it likes me!! IT LIKES ME
-gotcha. come along now
-thats it, good beast
-tamed! wait til they see this at the bank
+# tame_success.txt — 짐승이 따를 때. {pet} = 생물 이름.
+나 좋아하나 봐!! 나 좋아해!!
+잡았다. 이리 와봐
+그래, 착한 짐승
+길들였다! 은행 가서 보여줘야지

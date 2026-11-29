@@ -1,12 +1,12 @@
-# buy_notice.txt — answering a player's WTS shout, on the way over. {item}.
+# buy_notice.txt — 유저의 WTS 외침에 대답하며 걸어오는 중. {item}.
 
-what {item}?
-ill have a look at that {item}
-{item}? hang on
-lemme see the {item}
-im interested in the {item}
-whats the {item} like
-still got that {item}?
-i might want that {item}
-one sec, coming over
-hold up, i want that
+{item}? 뭐임?
+{item} 한번 볼게
+{item}? 잠깐만
+{item} 좀 보여줘
+{item}에 관심 있음
+{item} 상태 어때
+{item} 아직 있음?
+{item} 살 수도 있어
+잠시만, 갈게
+잠깐, 그거 살게

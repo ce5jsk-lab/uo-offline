@@ -1,10 +1,10 @@
-# buy_counter.txt — the bot counters the player's price. {price} {item}.
+# buy_counter.txt — 봇이 부르는 가격. {price} {item}.
 
 {price}?
-i can do {price}
-{price} is what i got
-ill go {price}
-how bout {price}
-{price}, thats fair
-meet me at {price}
-{price} and its a deal
+{price}까지는 가능
+내가 가진 게 {price}뿐임
+{price}까지 부를게
+{price} 어때
+{price}면 적당하지
+{price}에 맞춰줘
+{price}면 콜

@@ -1,6 +1,6 @@
-# shop_agreed.txt — player asks again after already settling. {price}.
+# shop_agreed.txt — 이미 값이 정해졌는데 유저가 또 물을 때. {price}.
 
-{price} like i said
-still {price}
-{price}. we said that
-{price} m8
+{price}, 아까 말했잖아
+여전히 {price}
+{price}. 그렇게 하기로 했잖아
+{price} 맞아

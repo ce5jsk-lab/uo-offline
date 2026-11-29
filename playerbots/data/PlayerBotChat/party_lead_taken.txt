@@ -1,7 +1,7 @@
-# a member takes the lead after the leader falls
-ill lead. stay close
-on me. we keep going
-follow me, we finish this
-im leading now. dont wander
-right. with me
-we dont leave without a fight. on me
+# 파티장이 죽은 뒤 남은 사람이 파티장을 이어받는다
+내가 할게. 붙어 다녀
+나 따라와. 계속 간다
+따라와, 이건 끝내고 나간다
+이제 내가 한다. 떨어지지 마
+좋아. 나 따라와
+싸우지 않고는 안 나간다. 나한테 붙어

@@ -1,14 +1,14 @@
-# death_res.txt — first words after resurrection.
+# death_res.txt — 부활한 직후 첫마디.
 
-thank the gods
-ugh that hurt
-im alive!
-never doing that again
-that was a bad idea
-ok ok im back
-phew
-i hate dying
-lost half my dex i swear
-thanks
-right. my corpse.
-gotta get my stuff back
+신이시여 감사합니다
+아 퍽 아프네
+살았다!
+다신 안 할 거야
+그건 좀 아니었네
+ㅇㅇ 돌아왔어
+휴
+죽는 거 진짜 싫어
+덱스 반은 날아간 듯
+ㄳ
+아 맞다. 내 시체
+템 찾으러 가야지

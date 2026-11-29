@@ -1,9 +1,9 @@
-# buy_balk.txt — the goods are not what was agreed. {item} {price}.
+# buy_balk.txt — 약속한 물건이 그게 아닐 때. {item} {price}.
 
-thats not worth {price}
-hey thats not what u said
-{item}? no thanks
-thats not the deal m8
-nice try
-that aint worth {price} sry
-no way, thats junk
+이건 {price} 값은 안 되는데
+야 말이 다르잖아
+{item}? 아 됐어요
+그렇게 약속한 거 아니잖아
+웃기고 있네
+{price} 값은 안 됨, 미안
+ㄴㄴ 이건 그냥 고물인데

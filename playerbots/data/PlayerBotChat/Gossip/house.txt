@@ -1,7 +1,7 @@
-# somebody placed a house. {actor} = the owner. {place} and {when} as usual.
+# 누가 집을 지었다. {actor} = 주인. {place}와 {when}은 늘 그렇듯.
 
-{actor} placed a house out by {place}
-{actor} finally got a house {when}
-saw a new house go up near {place}
-{actor} has a house now. must be rich
-theres a new house by {place}
+{actor}가 {place} 쪽에 집 지었대
+{actor} 드디어 집 생겼대 {when}
+{place} 근처에 새 집 올라가던데
+{actor} 이제 집 있대. 부자겠네
+{place} 옆에 새 집 생겼어

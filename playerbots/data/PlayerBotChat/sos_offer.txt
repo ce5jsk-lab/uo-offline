@@ -1,6 +1,7 @@
-# sos_offer.txt — the fisherman hawks the map on the pier.
-who wants it? genuine treasure map, cheap
-selling this map, 50gp and its yours
-anyone brave enough to chase this map?
-treasure chart for sale, found it fair n square
-i fish, i dont dig. map for sale
+# sos_offer.txt — 부두에서 지도를 파는 낚시꾼.
+
+살 사람? 진짜 보물지도, 싸게
+이 지도 팜, 50골드면 네 거
+이 지도 가지고 한번 가볼 용감한 사람?
+보물지도 팜, 정당하게 얻은 거야
+나는 낚시만 함, 파는 건 지도

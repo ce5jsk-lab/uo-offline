@@ -1,14 +1,14 @@
-# respond_greet.txt — greeting back a player who said hi nearby.
+# respond_greet.txt — 옆에서 인사한 유저에게 답하기.
 
-hey
-hi
-yo
-sup
-hail
+안녕
+하이
+ㅎㅇ
+뭐 해
+반갑습니다
 o/
-hey hey
-ello
-hows it going
-not much, u?
-evening
-whats up
+안녕 안녕
+ㅎㅇㅎㅇ
+잘 지냈어
+별일 없지, 너는?
+좋은 저녁
+뭐 해요

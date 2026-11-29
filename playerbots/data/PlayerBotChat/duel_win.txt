@@ -1,9 +1,9 @@
-# duel_win.txt — the winner, graciously (mostly).
+# duel_win.txt — 이긴 쪽. 대체로 쿨하게.
 
-gg
-good fight
-you almost had me
-better luck next time
-practice more
-anyone else?
-that was closer than it looked
+ㅅㄱ
+좋은 싸움이었어
+거의 이길 뻔했네
+다음엔 잘 되겠지
+연습 좀 더 해
+다음 사람?
+생각보다 아슬아슬했어
