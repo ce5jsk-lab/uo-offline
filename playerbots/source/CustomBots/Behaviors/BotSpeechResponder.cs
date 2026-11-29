@@ -21,6 +21,12 @@
 // does — no bot-to-bot echo loops), per-bot cooldowns stop farming, the
 // bank's AFK/macro roles stay silent (they're "away"), and replies come
 // after a short typing delay, not instantly.
+//
+// Where the canned lines run out, BotOllamaChat takes over: a named bot, a
+// question, or a sentence said in someone's face is offered to a local
+// Ollama model first, and the lines in this file are the answer when it is
+// off or unreachable. Trading, haggling, WTB/WTS, parties and shop talk are
+// matched ABOVE that hand-off, so a system command never goes to a model.
 // =========================================================================
 
 using System;
@@ -54,11 +60,11 @@ namespace Server.CustomBots
         private static string _claimText;
         private static DateTime _claimAt;
 
-        private static bool Claimed(Mobile speaker, string text) =>
+        internal static bool Claimed(Mobile speaker, string text) =>
             _claimSpeaker == speaker.Serial && _claimText == text &&
             Core.Now - _claimAt < TimeSpan.FromSeconds(2);
 
-        private static void Claim(Mobile speaker, string text)
+        internal static void Claim(Mobile speaker, string text)
         {
             _claimSpeaker = speaker.Serial;
             _claimText = text;
@@ -208,13 +214,19 @@ namespace Server.CustomBots
                 if (!_lastReplyAt.TryGetValue(bot.Serial, out var last) ||
                     Core.Now - last >= NameReplyGuard)
                 {
-                    Claim(speaker, lower);
                     if (MatchesAny(lower, GroupAskPhrases))
                     {
+                        Claim(speaker, lower);
                         AnswerGroupAsk(bot, speaker);
                     }
-                    else
+                    // A name plus a real sentence is a conversation, which is
+                    // what the local model is for. It claims the utterance
+                    // itself when it takes it; otherwise the canned "yeah?"
+                    // still answers.
+                    else if (!BotOllamaChat.TryReply(
+                                 bot, speaker, e.Speech, lower, dist, "respond_name"))
                     {
+                        Claim(speaker, lower);
                         Reply(bot, speaker, "respond_name");
                     }
                 }
@@ -286,6 +298,15 @@ namespace Server.CustomBots
             {
                 if (ClosestEligible(bot, speaker, dist))
                 {
+                    // A plain "hi" gets an instant "hi" back. The model is
+                    // for the line that keeps going past the hello — "hey,
+                    // where's the forge from here?"
+                    if (lower.Length > 24 &&
+                        BotOllamaChat.TryReply(bot, speaker, e.Speech, lower, dist, "respond_greet"))
+                    {
+                        return;
+                    }
+
                     Claim(speaker, lower);
                     // A bank "hi" going unanswered is period-accurate too.
                     if (Utility.RandomDouble() < 0.65)
@@ -300,6 +321,14 @@ namespace Server.CustomBots
             {
                 if (ClosestEligible(bot, speaker, dist))
                 {
+                    // An actual question is the whole point: it goes to the
+                    // model, and only shrugs if nothing comes back.
+                    if (BotOllamaChat.TryReply(
+                            bot, speaker, e.Speech, lower, dist, "respond_question"))
+                    {
+                        return;
+                    }
+
                     Claim(speaker, lower);
                     if (Utility.RandomDouble() < 0.75)
                     {
@@ -313,6 +342,11 @@ namespace Server.CustomBots
             // sometimes pointedly nothing — both are human.
             if (dist <= CloseRange && ClosestEligible(bot, speaker, dist))
             {
+                if (BotOllamaChat.TryReply(bot, speaker, e.Speech, lower, dist, "respond_what"))
+                {
+                    return;
+                }
+
                 Claim(speaker, lower);
                 if (Utility.RandomDouble() < 0.45)
                 {
@@ -511,7 +545,7 @@ namespace Server.CustomBots
         private static bool OnCooldown(PlayerBot bot) =>
             _cooldowns.TryGetValue(bot.Serial, out var until) && Core.Now < until;
 
-        private static void SetCooldown(PlayerBot bot, TimeSpan span)
+        internal static void SetCooldown(PlayerBot bot, TimeSpan span)
         {
             if (_cooldowns.Count > 2000)
             {
