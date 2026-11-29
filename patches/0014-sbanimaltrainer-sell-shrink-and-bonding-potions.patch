@@ -1,0 +1,31 @@
+diff --git a/Projects/UOContent/Mobiles/Vendors/SBInfo/SBAnimalTrainer.cs b/Projects/UOContent/Mobiles/Vendors/SBInfo/SBAnimalTrainer.cs
+index f6fb004..1a4fba7 100644
+--- a/Projects/UOContent/Mobiles/Vendors/SBInfo/SBAnimalTrainer.cs
++++ b/Projects/UOContent/Mobiles/Vendors/SBInfo/SBAnimalTrainer.cs
+@@ -1,4 +1,5 @@
+ using System.Collections.Generic;
++using Server.CustomBots;
+ 
+ namespace Server.Mobiles
+ {
+@@ -30,6 +31,20 @@ public InternalBuyInfo()
+                     Add(new AnimalBuyInfo(1, "a timber wolf", typeof(TimberWolf), 768, 10, 225, 0));
+                     Add(new AnimalBuyInfo(1, "a rat", typeof(Rat), 107, 10, 238, 0));
+                 }
++
++                // The two bottles a tamer actually needs and nobody else
++                // sells. They live in Projects/UOContent/CustomBots because they
++                // are ours, not stock UO: ShrinkPotion folds a pet into a
++                // statuette you can carry (PetShrink.cs) and BondingPotion
++                // finishes a bond on the spot (PetBondingPotion.cs).
++                //
++                // Appended LAST on purpose. This vendor's stock counts are
++                // saved by buy-info POSITION (BaseVendor.Serialize writes
++                // 1 + j * sbInfos.Count + i), so inserting a line above the
++                // stock animals would re-point every saved stock level at
++                // the wrong item on the next world load.
++                Add(new GenericBuyInfo("a pet shrink potion", typeof(ShrinkPotion), 1000, 20, 0xF0D, 0x482));
++                Add(new GenericBuyInfo("a pet bonding potion", typeof(BondingPotion), 10000, 20, 0xF0D, 0x4AB));
+             }
+         }
+ 

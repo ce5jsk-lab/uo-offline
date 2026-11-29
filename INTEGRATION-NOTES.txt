@@ -1,9 +1,11 @@
 Stock-file patches
 ==================
 
-The PlayerBots system lives entirely in Projects/UOContent/CustomBots, with
-one exception: seven stock ModernUO files need a small patch, because they
-ARE engine files and cannot live in CustomBots/.
+The PlayerBots system lives almost entirely in Projects/UOContent/CustomBots,
+with one exception: a dozen stock ModernUO files need a small patch, because
+they ARE engine files and cannot live in CustomBots/. (The two potions and the
+statue in PetShrink.cs / PetBondingPotion.cs do live there; the only thing that
+needs the engine is the animal trainer selling them, which is 0014.)
 
 Both installers apply these for you now. They ship as unified diffs in
 patches/ and go on with git apply, in the "Patch the engine" step right
@@ -368,3 +370,93 @@ damage and armor code never reaches). Setting them is harmless, only useless.
 
 If deploying playerbots onto a fresh ModernUO clone, re-apply this or an
 item a GM dresses up stays a decoration.
+
+
+Stock-file patch: pets can bond on T2A, and the trainer sells the bottles (2026-11-30)
+--------------------------------------------------------------------------------------
+Two patches, both about pets, and both adding something T2A never had.
+
+patches/0013: BaseCreature.cs. Bonding was a Core.LBR feature: on a T2A shard
+IsBondable was false, CheckFeed never began the ritual, and no pet could ever
+die as a pet, because OnDeath only takes its bonded branch `if (IsBonded)` --
+the branch that leaves a dead pet instead of a corpse with loot in it.
+Nothing on that path is era-gated: CheckFeed, the bonded branch of OnDeath,
+ResurrectPet, the bandage resurrection in Bandage.cs and PetResurrectGump all
+run on any expansion. So the default is on and the wait is ten minutes:
+
+  - BondingEnabled = ServerConfiguration.GetSetting("taming.enableBonding", Core.LBR);
+  + BondingEnabled = ServerConfiguration.GetSetting("taming.enableBonding", true);
+
+  - public virtual TimeSpan BondingDelay => TimeSpan.FromDays(7.0);
+  + public virtual TimeSpan BondingDelay => TimeSpan.FromMinutes(10.0);
+
+An admin who wants the old T2A behaviour back keeps the switch they already
+had: taming.enableBonding=false. IsBondable follows it, and so does the
+bonding potion below.
+
+How a bond works, unchanged: drop food the pet likes on it twice. The first
+feeding stamps BondingBegin, the second one (ten minutes later) says "Your pet
+has bonded with you!" (1049666). A bonded pet keeps its body when it dies
+instead of leaving loot, and when it dies it does not become a corpse - it
+lies there as a dead pet, drawn as a ghost through the bonded-status packet,
+which Veterinary bandages or a nearby healer can bring back through the pet
+resurrect gump. Magery's Resurrection spell refuses pets on purpose; stock.
+
+patches/0014: Mobiles/Vendors/SBInfo/SBAnimalTrainer.cs. The animal trainer now
+sells the two bottles that CustomBots/PetShrink.cs and PetBondingPotion.cs add,
+appended AFTER the stock animals:
+
+  a pet shrink potion     1,000 gp, stock 20
+  a pet bonding potion   10,000 gp, stock 20
+
+Appended last on purpose: BaseVendor saves its stock counts by buy-info
+POSITION (1 + j * sbInfos.Count + i), so a line inserted above the stock
+animals would re-point every saved stock level at the wrong item on the next
+world load.
+
+0014 needs Projects/UOContent/CustomBots/ present, because ShrinkPotion and
+BondingPotion live there. The installer copies that folder in before the
+build, so a normal install is fine; applying 0014 alone to a bare ModernUO
+clone will not compile, because nothing is named ShrinkPotion yet.
+
+Pet tools, for reference (no patch needed - they are ordinary CustomBots
+content):
+
+  [add ShrinkPotion      one use: target your own living pet within two tiles
+  [add PetLeash          the same, reusable, no charges
+  [add BondingPotion     one use: bonds a living pet on the spot
+  [add ShrunkPetItem     an empty statuette (or one whose pet is gone)
+
+Double-click a bottle or the leash, then target your own pet. The pet is put
+away exactly the way the animal trainer puts one away - Internalize() to
+Map.Internal, control released so the follower slots come back, IsStabled =
+true so no delete timer starts and loyalty stops draining - and nothing about
+the creature is deleted: hits, stamina, skills, name, hue and the bond all
+survive. A statuette lands in the pack, blessed, showing the pet's name, its
+art family (PetShrinkTable maps body to figurine), its hue, its hits and its
+control slots. Double-click the statuette to put the pet back at your feet;
+SetControlMaster refuses with 1049607 when the follower list is full.
+
+Refused, in the trainer's own words where stock has them: someone else's pet,
+summoneds (502673), dead pets (1049668), a creature you are riding, a pet whose
+pack still holds goods (1042563), a pet that is fighting (1042564).
+
+Two lifetime details worth knowing:
+
+  - BaseCreature does not serialize IsStabled. A statue that crossed a save
+    would come back with the flag false, and BaseCreature.Deserialize starts a
+    3-day delete timer for any uncontrolled creature that still has a
+    LastOwner - the pet would disappear from inside a sealed statuette.
+    ShrunkPetItem.Initialize(), the world-load sweep, puts IsStabled back on
+    every stored pet, exactly as PlayerMobile re-stables its Stabled list.
+  - A stabled pet is safe because the player's list cannot be deleted. A
+    statuette can be [remove]d or trashed, so ShrunkPetItem.OnDelete deletes
+    the creature it holds: no orphan parked on Map.Internal forever.
+
+The bonding potion writes what the second feeding writes (IsBonded = true,
+BondingBegin = DateTime.MinValue, 1049666) and refuses what bonding refuses.
+It asks IsBondable first, so taming.enableBonding=false turns the potion off
+with the feature.
+
+If deploying playerbots onto a fresh ModernUO clone, re-apply both or T2A pets
+stay unbondable and the trainer sells nothing new.
