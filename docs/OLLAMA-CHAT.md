@@ -172,9 +172,16 @@ There was no way to name a bot, so one was added:
 
     [SpawnBot mage grandmaster Jerry
 
-spawns a grandmaster mage called Jerry at your feet (the name is checked against
-the live-name registry like every other bot's), recruit it into your guild the
-usual way, and it answers as the guild elder.
+spawns a grandmaster mage called Jerry at your feet. The name is checked against the
+live-name registry like every other bot's, so it cannot duplicate one already walking
+around. Then recruit it the ordinary way — as guildmaster, stand at your guildstone,
+"Recruit someone into the guild", target Jerry — and it walks in a few seconds later
+(`BotGuildRecruits` handles the accept a bot cannot click). From then on Jerry is the
+guild's elder and answers in guild chat.
+
+`config.json`'s `guildSageName` can pin a different bot instead: any bot whose name
+contains that string outranks Jerry, which is handy when you would rather the elder
+were the grandmaster mage you already have.
 
 ## How it is wired
 
