@@ -27,6 +27,12 @@
 // Ollama model first, and the lines in this file are the answer when it is
 // off or unreachable. Trading, haggling, WTB/WTS, parties and shop talk are
 // matched ABOVE that hand-off, so a system command never goes to a model.
+//
+// Korean is read by the same branches. It is typed differently — particles
+// welded to the word ("파티하자", "얼마예요"), a whole question in seven
+// characters — so the Korean keyword lists below are matched inside the
+// word through BotKorean rather than at a space boundary, and the hello
+// that turns into a conversation is measured in syllables, not characters.
 // =========================================================================
 
 using System;
@@ -92,6 +98,22 @@ namespace Server.CustomBots
             "forming group", "need a group",
         };
 
+        // Korean recruits the same way, and without the spaces: "파티
+        // 하실분", "같이 사냥 가실분", "동료 구해요". Matched inside the
+        // packed line (BotKorean), which is why "파티구함" covers "파티
+        // 구함" and "파티구해요". Deliberately no bare "파티": that word
+        // opens a direct ask too ("파티할래?"), and a shout branch that
+        // swallows it leaves the ask unanswered when its die roll fails.
+        private static readonly string[] KoreanLfg =
+        {
+            "파티구", "파티모집", "파티하실", "파티할사람", "파티원", "파티찾",
+            "팟구", "팟모집", "팟하실",
+            "모집", "구해요", "구합니다", "구함", "동료구", "인원구",
+            "같이사냥하실", "같이사냥갈", "같이갈사람", "같이하실", "같이할사람",
+            "함께하실", "함께갈사람", "던전가실", "사냥가실", "사냥하실",
+            "사냥갈사람", "사냥할사람",
+        };
+
         // A player asking the bot in front of them directly.
         private static readonly string[] GroupAskPhrases =
         {
@@ -101,11 +123,36 @@ namespace Server.CustomBots
             "come hunt", "come with me", "wanna party",
         };
 
+        // The same ask in Korean: "파티할래?", "같이 갈래?", "끼워줘".
+        // These are answered by the closest bot whether or not the shout
+        // branch above decided to recruit a group, because being asked
+        // directly is not a roll of the dice.
+        private static readonly string[] KoreanGroupAsk =
+        {
+            "파티하자", "파티할", "파티해", "파티하실", "팟하",
+            "같이가", "같이갈", "같이하", "같이할", "함께가", "함께하",
+            "끼워", "데려가", "데리러", "합류", "초대", "동행",
+        };
+
         // A player answering a bot's OWN recruiting shout.
         private static readonly string[] JoinPhrases =
         {
             "me", "me too", "im in", "i'm in", "inv", "inv me", "invite me",
             "count me in", "ill come", "i'll come", "sure",
+        };
+
+        // Korean answers to the same shout. The short ones only count when
+        // they ARE the line ("응", not "응급처치"); the rest are stems.
+        private static readonly string[] KoreanJoinOnly =
+        {
+            "응", "네", "넵", "예", "콜", "좋아", "좋아요", "그래", "가자", "감",
+            "나도", "저도", "오케이", "오키", "ㅇㅇ", "ㅇㅋ", "ㄱㄱ",
+        };
+
+        private static readonly string[] KoreanJoinSaid =
+        {
+            "나도갈", "나도낄", "저도갈", "끼워줘", "끼워주", "갈게", "갈께",
+            "가겠", "참가", "합류", "초대해", "불러줘", "데려가",
         };
 
         // One LFG shout recruits at most this many bots.
@@ -209,12 +256,15 @@ namespace Server.CustomBots
             // someone else already piped up, and even mid-cooldown (its
             // own short guard applies instead). A name + group ask
             // ("garrick wanna hunt?") is a direct recruitment.
-            if (ContainsWord(lower, FirstName(bot.Name)))
+            // A Korean line puts its particle on the name ("tobias야 뭐해"),
+            // which BotKorean reads as the boundary an English space is.
+            if (BotKorean.ContainsName(lower, FirstName(bot.Name)))
             {
                 if (!_lastReplyAt.TryGetValue(bot.Serial, out var last) ||
                     Core.Now - last >= NameReplyGuard)
                 {
-                    if (MatchesAny(lower, GroupAskPhrases))
+                    if (MatchesAny(lower, GroupAskPhrases) ||
+                        BotKorean.Says(lower, KoreanGroupAsk))
                     {
                         Claim(speaker, lower);
                         AnswerGroupAsk(bot, speaker);
@@ -250,7 +300,8 @@ namespace Server.CustomBots
 
             // 3. A player's LFG shout: free bots nearby answer and join —
             // a few of them, staggered, never a whole plaza.
-            if (dist <= NameRange && MatchesAny(lower, LfgPhrases))
+            if (dist <= NameRange &&
+                (MatchesAny(lower, LfgPhrases) || BotKorean.Says(lower, KoreanLfg)))
             {
                 if (_lfgSpeaker != speaker.Serial || Core.Now - _lfgAt > TimeSpan.FromSeconds(8))
                 {
@@ -274,7 +325,8 @@ namespace Server.CustomBots
             }
 
             // 4. A direct "wanna group?" to whoever's closest.
-            if (dist <= GreetRange && MatchesAny(lower, GroupAskPhrases))
+            if (dist <= GreetRange &&
+                (MatchesAny(lower, GroupAskPhrases) || BotKorean.Says(lower, KoreanGroupAsk)))
             {
                 if (!Claimed(speaker, lower) && ClosestEligible(bot, speaker, dist))
                 {
@@ -300,8 +352,10 @@ namespace Server.CustomBots
                 {
                     // A plain "hi" gets an instant "hi" back. The model is
                     // for the line that keeps going past the hello — "hey,
-                    // where's the forge from here?"
-                    if (lower.Length > 24 &&
+                    // where's the forge from here?" BeyondShortGreeting
+                    // counts Korean in syllables, since the same question is
+                    // seven characters there.
+                    if (BotOllamaChat.BeyondShortGreeting(lower) &&
                         BotOllamaChat.TryReply(bot, speaker, e.Speech, lower, dist, "respond_greet"))
                     {
                         return;
@@ -470,6 +524,12 @@ namespace Server.CustomBots
         // people actually answer, and all three were being ignored.
         public static bool IsJoinPhrase(string lower)
         {
+            if (BotKorean.Says(lower, KoreanJoinSaid) ||
+                BotKorean.SaysOnly(lower, KoreanJoinOnly))
+            {
+                return true;
+            }
+
             lower = BotAppraisal.Spaced(lower);
 
             foreach (var p in JoinPhrases)
@@ -484,6 +544,11 @@ namespace Server.CustomBots
 
         private static bool IsGreeting(string lower)
         {
+            if (BotKorean.IsGreeting(lower))
+            {
+                return true;
+            }
+
             foreach (var g in Greetings)
             {
                 if (lower == g || lower.StartsWith(g + " ") || lower.StartsWith(g + ","))
@@ -500,6 +565,13 @@ namespace Server.CustomBots
             {
                 return true;
             }
+
+            // Korean asks without the mark: "여기서 뭐해", "대장장이 어디 있어".
+            if (BotKorean.HasHangul(lower) && BotKorean.Asks(lower))
+            {
+                return true;
+            }
+
             foreach (var q in QuestionStarts)
             {
                 if (lower.StartsWith(q + " "))
@@ -520,27 +592,11 @@ namespace Server.CustomBots
             return (sp > 0 ? name[..sp] : name).ToLowerInvariant();
         }
 
-        // Whole-word match without regex allocation.
-        private static bool ContainsWord(string text, string word)
-        {
-            if (string.IsNullOrEmpty(word) || word.Length < 2)
-            {
-                return false;
-            }
-            int i = 0;
-            while ((i = text.IndexOf(word, i, StringComparison.Ordinal)) >= 0)
-            {
-                bool startOk = i == 0 || !char.IsLetter(text[i - 1]);
-                int end = i + word.Length;
-                bool endOk = end >= text.Length || !char.IsLetter(text[end]);
-                if (startOk && endOk)
-                {
-                    return true;
-                }
-                i = end;
-            }
-            return false;
-        }
+        // Whole-word matching lives in BotKorean.ContainsName: a name said in
+        // Korean carries its particle ("tobias야"), so the boundary test has
+        // to count Hangul as the space it is. The English rule it replaced —
+        // !char.IsLetter on both sides — read that particle as part of a
+        // word and dropped the one line that was addressed to the bot.
 
         private static bool OnCooldown(PlayerBot bot) =>
             _cooldowns.TryGetValue(bot.Serial, out var until) && Core.Now < until;

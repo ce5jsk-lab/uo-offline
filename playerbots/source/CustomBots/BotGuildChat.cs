@@ -45,6 +45,17 @@ namespace Server.CustomBots
             "want to party", "lfg", "anyone want to hunt", "wanna hunt", "lets hunt",
             "lets go hunt", "anyone up for", "who wants to hunt", "group?", "party?",
             "anyone coming", "who's coming", "whos coming", "need a group", "dungeon run",
+
+            // Korean calls a group in the guild the same way, with the
+            // particle welded on: "파티 하실분", "같이 사냥 가실분". These
+            // are plain substrings of the line, which is what a Korean
+            // phrase has to be matched as — and they are the RECRUITING
+            // shapes only. Korean has no space to hang a "?" on, so a bare
+            // "파티" would turn "어제 파티 재밌었지" into a call to arms;
+            // "하실분", "구함" and "모집" are the words that actually ask.
+            "파티?", "파티!", "팟?", "팟!", "하실분", "가실분", "구함", "구해요", "모집",
+            "파티원", "동료구", "인원구", "같이사냥", "같이갈", "같이하",
+            "함께하", "던전가실", "사냥하실", "사냥갈",
         };
 
         // Asking what everyone is doing.
@@ -55,6 +66,9 @@ namespace Server.CustomBots
             "where is everyone", "where's everyone", "wheres everyone", "where you all at",
             "where are you guys", "anyone doing anything", "whos doing what", "who's doing what",
             "what are you doing", "what r u doing", "what u doing", "whats up guys",
+
+            "뭐해", "머해", "뭐함", "뭐하", "뭐하는", "어디야", "어디있", "어디에",
+            "다들뭐", "모두뭐", "뭐하고", "어디가",
         };
 
         // Saying yes to somebody's call.
@@ -62,12 +76,16 @@ namespace Server.CustomBots
         {
             "yeah", "yea", "ya", "yes", "sure", "me", "omw", "im in", "i'm in", "ill come",
             "i'll come", "coming", "ok", "k", "yep", "yup", "on my way", "lets go", "let's go",
+
+            "응", "네", "넵", "예", "콜", "좋아", "가자", "나도", "저도", "오케이",
+            "ㅇㅇ", "ㅇㅋ", "ㄱㄱ",
         };
 
         // A hello.
         private static readonly string[] GreetPhrases =
         {
             "hey", "hi", "hello", "sup", "yo", "hail", "whats up", "what's up", "anyone on", "anyone here",
+            "안녕", "하이", "반가", "여보세요", "ㅎㅇ",
         };
 
         // ---- Knobs ----
@@ -238,11 +256,18 @@ namespace Server.CustomBots
                     return true;
                 }
             }
-            return false;
+
+            // "나도 갈게" and "끼워줘" in answer to a guild call.
+            return BotKorean.Says(lower, "나도갈", "저도갈", "갈게", "갈께", "끼워줘", "참가할", "합류할");
         }
 
         private static bool IsGreeting(string lower)
         {
+            if (BotKorean.IsGreeting(lower))
+            {
+                return true;
+            }
+
             var t = lower.TrimEnd('!', '.', '?', ' ');
             foreach (var h in GreetPhrases)
             {

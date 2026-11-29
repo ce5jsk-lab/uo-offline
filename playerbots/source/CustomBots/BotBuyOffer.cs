@@ -148,6 +148,18 @@ namespace Server.CustomBots
             "whos buying", "anyone want", "any1 want",
         };
 
+        // Korean puts its goods on sale in one word too: "할버드 팝니다",
+        // "붕대 팔아요". Matched inside the packed line (BotKorean), because
+        // the verb carries its polite ending and there is no space between
+        // verb and ending to match at. "삽니다" is the other side of the
+        // trade and stays out of this list — a player buying is answered by
+        // the hawker, not by a bot crossing the floor.
+        private static readonly string[] KoreanSellShouts =
+        {
+            "팔아", "팔래", "팔게", "팔께", "팝니다", "팔음", "팔아요", "판매",
+            "처분", "파실분", "팔사람", "넘김", "내놓",
+        };
+
         public static bool IsSellShout(string lower, out string noun, out int low,
             out int high, out int asking)
         {
@@ -156,7 +168,8 @@ namespace Server.CustomBots
             high = 0;
             asking = 0;
 
-            if (string.IsNullOrEmpty(lower) || !MatchesAny(lower, SellShouts))
+            if (string.IsNullOrEmpty(lower) ||
+                (!MatchesAny(lower, SellShouts) && !BotKorean.Says(lower, KoreanSellShouts)))
             {
                 return false;
             }
@@ -849,6 +862,12 @@ namespace Server.CustomBots
                     if (k)
                     {
                         value *= 1000;
+                    }
+                    else if (BotKorean.TryMoneyScale(text, j, out int scale, out _))
+                    {
+                        // "5천" — the Korean shout writes its zeros the same
+                        // way the English one writes "5k".
+                        value *= scale;
                     }
 
                     int gold = (int)Math.Round(value);

@@ -112,3 +112,14 @@ The prompt is the bot's own character sheet: name, class, what it is doing right
 and who is talking to it — plus the rules of the era (short, casual, lowercase, no
 asterisks, never mention being a bot) and one line telling it to answer in the
 language the player used.
+
+## Korean
+
+Korean reaches this file through the same door as English, with one adjustment worth
+knowing: the "a hello is not worth the model" test is a character count for English
+(24) and a shape test for Korean, because `여기서 뭐해?` is seven characters and a
+complete question. A bare `안녕하세요` still gets the canned hello instantly;
+`안녕하세요 대장장이 어디예요` is a sentence and goes to the model. Everything else —
+trade, haggling, `WTS`/`WTB`, parties, guild chat — is matched before the model in
+Korean exactly as it is in English. The matching itself is described in
+[KOREAN.md](KOREAN.md).

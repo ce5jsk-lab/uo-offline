@@ -312,6 +312,24 @@ namespace Server.CustomBots
         }
 
         // -------------------------------------------------------------------
+        // BeyondShortGreeting — how much has to follow a hello before the
+        // model is worth waking for.
+        //
+        // English gets a character count because a 1999 hello was typed
+        // out long ("hi m8 hows it going then"). Korean packs the same
+        // meaning into a fraction of the characters — "여기서 뭐해?" is
+        // seven and a complete question — so a threshold tuned for English
+        // would answer every Korean sentence with a canned "hi" and never
+        // send one to the model. Korean is judged by the line instead: a
+        // hello, or a hello plus one of its polite endings, and nothing
+        // more. See BotKorean.BeyondGreeting.
+        // -------------------------------------------------------------------
+        public static bool BeyondShortGreeting(string lower) =>
+            BotKorean.HasHangul(lower)
+                ? BotKorean.BeyondGreeting(lower)
+                : lower.Length > 24;
+
+        // -------------------------------------------------------------------
         // TakeSlot — every reason to refuse is counted, so [OllamaChat can
         // say why a bot answered with a shrug instead of the model.
         // -------------------------------------------------------------------
