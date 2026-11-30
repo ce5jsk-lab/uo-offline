@@ -1,0 +1,21 @@
+diff --git a/Projects/UOContent/Skills/SkillCheck.cs b/Projects/UOContent/Skills/SkillCheck.cs
+index 5913b0a..f1865f0 100644
+--- a/Projects/UOContent/Skills/SkillCheck.cs
++++ b/Projects/UOContent/Skills/SkillCheck.cs
+@@ -109,7 +109,7 @@ public static bool CheckSkill(Mobile from, Skill skill, object amObj, double cha
+             }
+             else if (AllowGain(from, skill, amObj))
+             {
+-                var gc = (double)(from.Skills.Cap - from.Skills.Total) / from.Skills.Cap;
++                var gc = 1.0;
+                 gc += (skill.Cap - skill.Base) / skill.Cap;
+                 gc /= 2;
+ 
+@@ -117,6 +117,7 @@ public static bool CheckSkill(Mobile from, Skill skill, object amObj, double cha
+                 gc /= 2;
+ 
+                 gc *= skill.Info.GainFactor;
++                gc *= 2.0;
+ 
+                 if (gc < 0.01)
+                 {
