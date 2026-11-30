@@ -1,5 +1,5 @@
 // =========================================================================
-// BotHomes.cs â€” bots that own houses and live in them.
+// BotHomes.cs — bots that own houses and live in them.
 //
 // Only regulars (BotRegulars) own houses: a house needs an owner who comes
 // back. Three ways a bot ends up with one:
@@ -20,13 +20,24 @@
 // puts spare loot in its chest, stays a while, and often logs out inside.
 // A regular logs back in where it logged out, so those come back at home.
 //
+// A bot without a house of its own still has somewhere to put things away if
+// a player listed it on one: the house menu's co-owner and friend lists take
+// a bot like any other player (a PlayerBot is a PlayerMobile with Player set
+// to true). The nearest house that lists it is its shared home
+// (SharedHomeOf / EffectiveHomeOf): with loot or spare coin in its pack it
+// now and then walks there, puts both in a chest the house lets it use, and
+// goes again. This is the guild house: whoever owns it adds the bots as
+// friends or co-owners. A bot only ever puts things IN such a chest; what
+// another member left there is not its to take, and nothing here ever
+// removes an item from a house.
+//
 // The house decays like any T2A house and falls five days after its last
 // refresh. Every visit refreshes it, and an owner who has not been back in two
 // to four days is sent home, logging in first if it has to. Time with the
 // server off does not count: the owner could not have come.
 //
-//   [BotHomes               â€” counts
-//   homes_request.txt       â€” headless test, "token verb [n]":
+//   [BotHomes               — counts
+//   homes_request.txt       — headless test, "token verb [n]":
 //       seed N    place N seeded homes now
 //       rich N    give N homeless online regulars the deed money and send
 //                 them to buy
@@ -64,6 +75,29 @@ namespace Server.CustomBots
         // Chance per minute that an idle homeowner heads home.
         private const double VisitChancePerTick = 0.04;
 
+        // Chance per minute that a free bot with something to put away walks
+        // to a house it is only a friend or co-owner of.
+        private const double SharedVisitChancePerTick = 0.02;
+
+        // Gold a bot keeps on it for the road (a vendor, a ferry, a reagent);
+        // the rest of its purse goes in the chest. It is the same walking money
+        // BotBanking keeps: a bot at a bank banks everything over this, and a
+        // bot at home puts everything over this in its chest. Below
+        // StashGoldSpare there is no point in a trip for coin alone.
+        public static int StashGoldKeep = 500;
+        public static int StashGoldSpare = 100;
+
+        // How long a bot leaves a shared house alone after a visit, whether it
+        // got in or not: a locked door must not send it back every minute.
+        private static readonly TimeSpan SharedRetryAfter = TimeSpan.FromMinutes(30);
+
+        // T2A locks a house door against everyone without a key, friends and
+        // co-owners included (BaseHouseDoor.UseLocks returns true outside
+        // AOS). With this on, a bot the house lists may swing the door open as
+        // an AOS shard would let it; the door shuts and locks again by itself.
+        // The house's own friend/co-owner list is the only check.
+        public static bool FriendsOpenHouseDoors = true;
+
         // A pack this full (share of max weight) sends its owner home.
         private const double HeavyPack = 0.55;
 
@@ -74,6 +108,8 @@ namespace Server.CustomBots
 
         private static readonly Dictionary<PlayerBot, BaseHouse> _homeOf = new();
         private static readonly Dictionary<BaseHouse, string> _destOf = new();
+        private static readonly Dictionary<string, BaseHouse> _houseDest = new();
+        private static readonly Dictionary<PlayerBot, DateTime> _sharedNextTry = new();
         private static readonly List<BotDestination> _synthetic = new();
         private static readonly Dictionary<PlayerBot, Errand> _errands = new();
         private static readonly List<(BotDestination dest, Architect npc)> _architects = new();
@@ -317,6 +353,7 @@ namespace Server.CustomBots
             if (d != null)
             {
                 _destOf[house] = d.Name;
+                _houseDest[d.Name] = house;
             }
         }
 
@@ -504,11 +541,76 @@ namespace Server.CustomBots
         public static BaseHouse HomeOf(PlayerBot bot) =>
             bot != null && _homeOf.TryGetValue(bot, out var h) && h != null && !h.Deleted ? h : null;
 
+        // The nearest house that lists this bot as a friend or co-owner and is
+        // not its own: the guild house when the player put the bots on its
+        // list. Null when there is none, or when the bot is on no list.
+        public static BaseHouse SharedHomeOf(PlayerBot bot)
+        {
+            if (bot == null || bot.Deleted || bot.Map == Map.Internal)
+            {
+                return null;
+            }
+            BaseHouse best = null;
+            int bestD = int.MaxValue;
+            foreach (var house in BaseHouse.AllHouses)
+            {
+                if (!SharedWith(bot, house) || house.Map != bot.Map)
+                {
+                    continue;
+                }
+                int d = Distance(house.BanLocation, bot.Location);
+                if (d < bestD)
+                {
+                    bestD = d;
+                    best = house;
+                }
+            }
+            return best;
+        }
+
+        // Where a bot puts things away: its own house if it has one, the
+        // nearest house that lists it otherwise.
+        public static BaseHouse EffectiveHomeOf(PlayerBot bot) => HomeOf(bot) ?? SharedHomeOf(bot);
+
+        // Somebody else's house that has this bot on its co-owner or friend
+        // list. IsFriend covers the co-owner list and the owner itself.
+        private static bool SharedWith(PlayerBot bot, BaseHouse house) =>
+            house != null && !house.Deleted && house.Map != null && house.Map != Map.Internal &&
+            !house.IsOwner(bot) && house.IsFriend(bot);
+
+        // The trip destination of a house the bot only visits. Made the first
+        // time it is needed and kept with the synthetic destinations, so the
+        // road node and the walk from it are the same as for a home.
+        private static string EnsureHouseDest(BaseHouse house)
+        {
+            if (house == null || house.Deleted)
+            {
+                return null;
+            }
+            if (_destOf.TryGetValue(house, out var name) && DestinationCatalog.GetByName(name) != null)
+            {
+                return name;
+            }
+            var d = AddDestination($"Shared house {house.Location.X},{house.Location.Y}", DestinationType.Home,
+                house.BanLocation);
+            if (d == null)
+            {
+                return null;
+            }
+            _destOf[house] = d.Name;
+            _houseDest[d.Name] = house;
+            return d.Name;
+        }
+
+        private static string OwnerLabel(BaseHouse house) =>
+            house?.Owner is { Deleted: false, Name: { Length: > 0 } name } ? $"{name}'s house" : "a shared house";
+
         // Called from PlayerBot.OnAfterDelete. The house stays (Ageless).
         public static void Forget(PlayerBot bot)
         {
             _homeOf.Remove(bot);
             _errands.Remove(bot);
+            _sharedNextTry.Remove(bot);
         }
 
         // -------------------------------------------------------------------
@@ -562,11 +664,17 @@ namespace Server.CustomBots
                     if (DeedIn(bot) is HouseDeed held)
                     {
                         StartPlacing(bot, held);
+                        continue;
                     }
-                    else if (_architects.Count > 0 && CanAfford(bot))
+                    // Money for a deed: buy one before thinking about storage.
+                    if (_architects.Count > 0 && CanAfford(bot))
                     {
                         StartBuying(bot);
+                        continue;
                     }
+                    // A house that only lists it stands in for a home of its
+                    // own, for what is worth putting away.
+                    TrySharedVisit(bot);
                     continue;
                 }
 
@@ -605,6 +713,76 @@ namespace Server.CustomBots
 
         private static bool AtHome(PlayerBot bot, BaseHouse home) =>
             bot.Map == home.Map && (home.IsInside(bot) || Distance(bot.Location, home.Location) < 12);
+
+        // No house of its own, but one that lists it, and something in the
+        // pack worth a trip: off to that chest. A heavy pack skips the wait;
+        // a bot that went recently (and maybe found the door locked) does not
+        // go again straight away.
+        private static bool TrySharedVisit(PlayerBot bot)
+        {
+            if (!HasStash(bot) || _sharedNextTry.TryGetValue(bot, out var next) && Core.Now < next)
+            {
+                return false;
+            }
+            var house = SharedHomeOf(bot);
+            if (house == null || AtHome(bot, house))
+            {
+                return false;
+            }
+            var dest = EnsureHouseDest(house);
+            if (dest == null || bot.Behavior is TravelerBehavior t && t.DestinationName == dest)
+            {
+                return false;
+            }
+            bool heavy = bot.Backpack != null && bot.MaxWeight > 0 &&
+                bot.TotalWeight >= bot.MaxWeight * HeavyPack;
+            bool late = bot.SessionEndsAt != DateTime.MinValue &&
+                bot.SessionEndsAt - Core.Now < TimeSpan.FromMinutes(25);
+            if (!heavy && !late && Utility.RandomDouble() >= SharedVisitChancePerTick)
+            {
+                return false;
+            }
+            _sharedNextTry[bot] = Core.Now + SharedRetryAfter;
+            Console.WriteLine($"[homes] {bot.Name} takes what it found to {OwnerLabel(house)} at {house.Location}");
+            Travel(bot, dest);
+            return true;
+        }
+
+        // A friend or co-owner letting itself in. Outside AOS a house door
+        // opens only to a key (BaseHouseDoor.UseLocks is true), so a bot the
+        // house lists would still be shut out. With FriendsOpenHouseDoors on
+        // the list is enough: the nearest door of that house swings open the
+        // way an AOS shard allows, and shuts and locks again on its own
+        // twenty seconds later. Only a house that lists the bot is touched.
+        public static bool OpenDoorForFriend(PlayerBot bot, BaseHouse house)
+        {
+            if (!FriendsOpenHouseDoors || bot == null || house == null || house.Deleted ||
+                house.Doors == null || !house.IsFriend(bot))
+            {
+                return false;
+            }
+            BaseDoor best = null;
+            int bestD = int.MaxValue;
+            foreach (var door in house.Doors)
+            {
+                if (door == null || door.Deleted || door.Open)
+                {
+                    continue;
+                }
+                int d = Math.Max(Math.Abs(door.X - bot.X), Math.Abs(door.Y - bot.Y));
+                if (d <= 3 && d < bestD)
+                {
+                    bestD = d;
+                    best = door;
+                }
+            }
+            if (best == null)
+            {
+                return false;
+            }
+            best.Open = true;
+            return true;
+        }
 
         private static bool OnTrack(PlayerBot bot, Errand errand) =>
             bot.Behavior is ErrandWalkBehavior or HomeVisitBehavior ||
@@ -722,10 +900,12 @@ namespace Server.CustomBots
                 return ReachPlot(bot, errand);
             }
 
-            var home = HomeOf(bot);
-            if (home != null && _destOf.TryGetValue(home, out var mine) && mine == destName)
+            // A house the bot may enter: its own, or one that lists it as a
+            // friend or co-owner (the shared home it walked to).
+            if (_houseDest.TryGetValue(destName, out var house) && house != null && !house.Deleted &&
+                house.IsFriend(bot))
             {
-                bot.Behavior = new HomeVisitBehavior(home);
+                bot.Behavior = new HomeVisitBehavior(house);
                 return true;
             }
             return false;
@@ -1173,21 +1353,23 @@ namespace Server.CustomBots
         }
 
         // -------------------------------------------------------------------
-        // Home chores: spare loot goes in the chest.
+        // Home chores: spare loot and spare coin go in the chest.
+        //
+        // Adding only. Nothing here ever takes an item out of a chest: what a
+        // guild member or another bot put away stays where it is.
         // -------------------------------------------------------------------
         public static int StashLoot(PlayerBot bot, BaseHouse house)
         {
-            Container chest = null;
-            foreach (var item in house.LockDowns)
+            if (bot?.Backpack == null || house == null || house.Deleted)
             {
-                if (item is Container c && !c.Deleted)
-                {
-                    chest = c;
-                    break;
-                }
+                return 0;
             }
-            if (chest == null || bot.Backpack == null)
+            var chest = StashChest(bot, house);
+            if (chest == null)
             {
+                // No chest this bot may use: a friend has only the secure
+                // container the owner opened to friends, a co-owner any of
+                // them or a lock-down chest.
                 return 0;
             }
 
@@ -1200,25 +1382,7 @@ namespace Server.CustomBots
             var move = new List<Item>();
             foreach (var item in bot.Backpack.Items)
             {
-                if (item is Gold or Key or HouseDeed or Spellbook or Runebook or RecallRune or BaseTool ||
-                    item.LootType is LootType.Newbied or LootType.Blessed || keep.Contains(item.GetType()) ||
-                    BotVendorHouses.IsResale(item))
-                {
-                    continue;
-                }
-                // Found reagents and scrolls it has no use for go in the
-                // chest (and from there on the shelf).
-                if (item is BaseReagent && !BotSupplies.BurnsReagents(bot) ||
-                    item is SpellScroll && !(item is RecallScroll && BotSupplies.BurnsScrolls(bot)))
-                {
-                    move.Add(item);
-                    continue;
-                }
-                // Loot only. Supplies (reagents, bandages, arrows) stay in the
-                // pack: a mage that left its regs at home could not cast.
-                if (item is BaseWeapon or BaseArmor or BaseJewel or BaseClothing ||
-                    item.GetType().Name.EndsWith("Ingot") || item.GetType().Name.EndsWith("Ore") ||
-                    IsGem(item) || item is Log or Board or Hides or Leather)
+                if (WorthStashing(bot, item, keep))
                 {
                     move.Add(item);
                 }
@@ -1227,7 +1391,138 @@ namespace Server.CustomBots
             {
                 chest.DropItem(item);
             }
-            return move.Count;
+            int moved = move.Count;
+
+            // The rest of the purse. Walking money stays in the pack: a vendor
+            // or a ferry on the way back is paid in gold, not from the bank.
+            int spare = SpareGold(bot);
+            if (spare > 0 && bot.Backpack.ConsumeTotal(typeof(Gold), spare))
+            {
+                var pile = new Gold(spare);
+                if (!chest.TryDropItem(bot, pile, false))
+                {
+                    // A chest nothing fits in still takes the gold rather
+                    // than losing it.
+                    chest.DropItem(pile);
+                }
+                moved++;
+            }
+            return moved;
+        }
+
+        // The chest a bot may add to in this house.
+        //   Its own house: the lock-down chest, which is what a shop owner's
+        //   restock reads, and a secure container only when there is no such
+        //   chest.
+        //   A house that only lists it: a secure container set to a level it
+        //   passes (the chest the owner set aside for friends), or a lock-down
+        //   chest when it is a co-owner, who may open any container there.
+        private static Container StashChest(PlayerBot bot, BaseHouse house)
+        {
+            var secure = SecureChest(bot, house);
+            if (house.IsOwner(bot))
+            {
+                return LockedChest(house) ?? secure;
+            }
+            if (house.IsCoOwner(bot))
+            {
+                return secure ?? LockedChest(house);
+            }
+            return secure;
+        }
+
+        private static Container LockedChest(BaseHouse house)
+        {
+            if (house.LockDowns == null)
+            {
+                return null;
+            }
+            foreach (var item in house.LockDowns)
+            {
+                if (item is Container c && !c.Deleted)
+                {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        // A secure container the bot may open. A strong box is one member's
+        // own box and is left alone; a level it does not pass is left alone.
+        private static Container SecureChest(PlayerBot bot, BaseHouse house)
+        {
+            if (house.Secures == null)
+            {
+                return null;
+            }
+            foreach (var info in house.Secures)
+            {
+                if (info?.Item is Container c && !c.Deleted && c is not StrongBox &&
+                    house.HasSecureAccess(bot, info.Level))
+                {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        // Gold above the walking money, once there is enough of it to be worth
+        // carrying home.
+        private static int SpareGold(PlayerBot bot)
+        {
+            int gold = bot?.Backpack?.GetAmount(typeof(Gold)) ?? 0;
+            int spare = gold - StashGoldKeep;
+            return spare >= StashGoldSpare ? spare : 0;
+        }
+
+        // Something in the pack a chest at home is for: coin above the walking
+        // money, or loot the bot has no use for.
+        public static bool HasStash(PlayerBot bot)
+        {
+            if (bot?.Backpack == null)
+            {
+                return false;
+            }
+            if (SpareGold(bot) > 0)
+            {
+                return true;
+            }
+            var keep = new HashSet<Type>();
+            foreach (var (t, _) in BotSupplies.WantedStacks(bot))
+            {
+                keep.Add(t);
+            }
+            foreach (var item in bot.Backpack.Items)
+            {
+                if (WorthStashing(bot, item, keep))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool WorthStashing(PlayerBot bot, Item item, HashSet<Type> keep)
+        {
+            if (item == null || item.Deleted ||
+                item is Gold or Key or HouseDeed or Spellbook or Runebook or RecallRune or BaseTool ||
+                item.LootType is LootType.Newbied or LootType.Blessed || keep.Contains(item.GetType()) ||
+                BotVendorHouses.IsResale(item))
+            {
+                return false;
+            }
+            // Found reagents and scrolls it has no use for go in the chest (and
+            // from there on the shelf).
+            if (item is BaseReagent && !BotSupplies.BurnsReagents(bot) ||
+                item is SpellScroll && !(item is RecallScroll && BotSupplies.BurnsScrolls(bot)))
+            {
+                return true;
+            }
+            // Loot only. Supplies (reagents, bandages, arrows) stay in the
+            // pack: a mage that left its regs at home could not cast.
+            return item is BaseWeapon or BaseArmor or BaseJewel or BaseClothing ||
+                item.GetType().Name.EndsWith("Ingot") || item.GetType().Name.EndsWith("Ore") ||
+                IsGem(item) || item is Log or Board or Hides or Leather;
         }
 
         private static readonly HashSet<string> _gems = new()
@@ -1425,7 +1720,7 @@ namespace Server.CustomBots
     }
 
     // =====================================================================
-    // ErrandWalkBehavior â€” walk to a spot off the road, then do one thing.
+    // ErrandWalkBehavior — walk to a spot off the road, then do one thing.
     // =====================================================================
     public class ErrandWalkBehavior : PlayerBotBehavior
     {
