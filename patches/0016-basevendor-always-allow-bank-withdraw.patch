@@ -1,0 +1,19 @@
+diff --git a/Projects/UOContent/Mobiles/Vendors/BaseVendor.cs b/Projects/UOContent/Mobiles/Vendors/BaseVendor.cs
+index 485d56c..a240a75 100644
+--- a/Projects/UOContent/Mobiles/Vendors/BaseVendor.cs
++++ b/Projects/UOContent/Mobiles/Vendors/BaseVendor.cs
+@@ -251,13 +251,9 @@ public virtual bool OnBuyItems(Mobile buyer, List<BuyItemResponse> list)
+                 {
+                     bought = true;
+                 }
+-                else if (totalCost < 2000)
+-                {
+-                    SayTo(buyer, 500192); // Begging thy pardon, but thou canst not afford that.
+-                }
+             }
+ 
+-            if (!bought && totalCost >= 2000)
++            if (!bought)
+             {
+                 if (Banker.Withdraw(buyer, totalCost))
+                 {
