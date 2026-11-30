@@ -1,0 +1,49 @@
+diff --git a/Projects/UOContent/Items/Skill Items/Magical/Potions/BasePotion.cs b/Projects/UOContent/Items/Skill Items/Magical/Potions/BasePotion.cs
+index dbbec18..bedf0c5 100644
+--- a/Projects/UOContent/Items/Skill Items/Magical/Potions/BasePotion.cs	
++++ b/Projects/UOContent/Items/Skill Items/Magical/Potions/BasePotion.cs	
+@@ -50,7 +50,7 @@ public BasePotion(int itemID, PotionEffect effect) : base(itemID)
+     {
+         _potionEffect = effect;
+ 
+-        Stackable = Core.ML;
++        Stackable = true;
+     }
+ 
+     public override double DefaultWeight => 1.0;
+@@ -217,29 +217,20 @@ public static int EnhancePotions(Mobile m)
+         return EP + skillBonus;
+     }
+ 
+-    public static TimeSpan Scale(Mobile m, TimeSpan v)
+-    {
+-        if (!Core.AOS)
+-        {
+-            return v;
+-        }
+-
+-        return v * (1.0 + 0.01 * EnhancePotions(m));
+-    }
++    public static TimeSpan Scale(Mobile m, TimeSpan v) => v * (1.0 + 0.01 * EnhancePotions(m));
+ 
+     public static double Scale(Mobile m, double v)
+     {
+-        if (!Core.AOS)
+-        {
+-            return v;
+-        }
+-
+         var scalar = 1.0 + 0.01 * EnhancePotions(m);
+ 
+         return v * scalar;
+     }
+ 
+-    public static int Scale(Mobile m, int v) => !Core.AOS ? v : AOS.Scale(v, 100 + EnhancePotions(m));
++    // The three overloads used to hand the value back untouched on a T2A shard,
++    // so alchemy and Enhance Potions did nothing to a potion's effect there.
++    // AosAttributes answers on T2A now (patch 0012), and the alchemy skill bonus
++    // in EnhancePotions never depended on the era, so the scaling applies.
++    public static int Scale(Mobile m, int v) => AOS.Scale(v, 100 + EnhancePotions(m));
+ 
+     public override bool StackWith(Mobile from, Item dropped, bool playSound) =>
+         dropped is BasePotion potion && potion._potionEffect == _potionEffect &&
