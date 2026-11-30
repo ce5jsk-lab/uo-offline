@@ -11,10 +11,10 @@
 // Then the bots in the guild use the channel like people do, whenever a
 // real guildmate is online to read it:
 //
-//   - random chatter ("lag", "anyone got spare regs", "just died lol");
-//   - "what is everyone doing", answered by a few guildmates with what
-//     they are really doing and where ("hunting near Yew", "sitting at
-//     the Britain bank", "in Despise L1");
+//   - random chatter ("렉", "레지 남는 사람?", "방금 디시트에서 죽었음 ㅋ");
+//   - "다들 뭐해", answered by a few guildmates with what they are
+//     really doing and where ("옐 근처에서 사냥 중", "브리튼 은행에서
+//     잠수 중", "데스펄 L1 도는 중");
 //   - "anyone wanna group up", from the player or from a bot. Guildmates
 //     say "yeah", recall to the asker with a real Recall (or walk if
 //     close, or say they cannot), stand where they land, and join: the
@@ -445,57 +445,197 @@ namespace Server.CustomBots
         }
 
         // What a bot is really doing, in its own words.
+        //
+        // Every branch speaks Korean, the way a 1999 Korean shard's guild
+        // chat sounded: short, a little tired, and nobody is being polite.
+        // Each branch carries six to eight lines, so a guild that asks
+        // "다들 뭐해" twice does not hear the same answer twice, and the
+        // placeholders the branches already had ({place}, {foe.Name},
+        // {where}, {Humanize(t.DestinationName)}) are untouched — those
+        // come from the code, and stay spelled the way the code spells them.
         private static string Doing(PlayerBot bot)
         {
             var place = BotEventJournal.PlaceName(bot.Location, bot.Map);
             if (!bot.Alive)
             {
-                return Pick($"dead at {place} lol", $"ghost. {place}", $"need a res at {place}");
+                return Pick(
+                    $"{place}에서 죽었음 ㅋㅋ",
+                    $"{place} 유령 상태, 리스 좀 부탁",
+                    $"{place}에서 누워 있음 ㅠㅠ",
+                    $"{place}에 시체 있음, 살려줄 사람?",
+                    $"{place}에서 죽고 유령 돼 있음 ㅋ",
+                    $"{place} 근처에서 유령으로 떠돌아다님",
+                    $"{place}에서 리스 기다리는 중",
+                    $"죽었어, {place} 쪽이야");
             }
             if (bot.Combatant is Mobile foe && !foe.Deleted && foe.Alive)
             {
-                return Pick($"fighting {foe.Name} at {place}", $"busy, {foe.Name} on me", $"in a fight at {place}");
+                return Pick(
+                    $"지금 {foe.Name} 때리는 중",
+                    $"{place}에서 {foe.Name} 잡는 중",
+                    $"아 {foe.Name} 붙었음, 잠깐만",
+                    $"{foe.Name} 상대하느라 정신없음",
+                    $"여기 {foe.Name} 있어서 못 가겠음",
+                    $"{foe.Name} 하나 잡고 답할게",
+                    $"{place}에서 {foe.Name} 하나 붙었어",
+                    $"손 바빠, {foe.Name} 조지는 중");
             }
 
             switch (bot.Behavior)
             {
                 case BankSitterBehavior:
-                    return Pick($"at the {place} bank", $"bank sitting in {place}", $"sitting at {place}", $"{place} bank, bored");
+                    return Pick(
+                        $"{place} 은행 앞에 앉아 있음",
+                        $"은행 자리, {place}",
+                        $"{place} 은행에서 잠수 중",
+                        $"은행 구경하러 {place} 와 있음",
+                        $"{place} 은행 의자 내 자리임",
+                        $"아무것도 안 해, {place} 은행",
+                        $"{place} 은행에서 기다리는 중");
                 case DungeonCrawlerBehavior dc:
                     var where = string.IsNullOrEmpty(dc.DungeonName) ? place : $"{dc.DungeonName} L{dc.Level}";
-                    return Pick($"in {where}", $"crawling {where}", $"{where}, its ok loot", $"clearing {where}");
+                    return Pick(
+                        $"{where} 내려와 있음",
+                        $"{where} 도는 중",
+                        $"{where} 벌써 세 번째 바퀴",
+                        $"{where}에서 사냥 중, 뭐 나오면 알려줄게",
+                        $"{where} 템 나오는지 보는 중",
+                        $"{where} 좀 어둡긴 한데 괜찮음",
+                        $"{where} 한 바퀴 더 돌고 올게",
+                        $"{where} 내려왔는데 사람 별로 없네");
                 case ThiefBehavior:
-                    return Pick($"just chilling at {place}", $"around {place}", $"{place}, nothing much", $"at {place} minding my business");
+                    return Pick(
+                        $"{place} 근처 배회 중",
+                        $"{place}에서 어슬렁거리는 중",
+                        $"{place} 구경 다니는 중",
+                        $"{place} 쪽에 그냥 있음",
+                        $"{place}에서 볼일 보는 중",
+                        $"{place} 근처에서 시간 때우는 중",
+                        $"{place} 돌아다니는 중, 별일 없음");
                 case GathererBehavior:
                     return bot.Class == BotClass.Miner
-                        ? Pick($"mining at {place}", $"getting ore near {place}", $"mining, {place}")
-                        : Pick($"chopping wood at {place}", $"getting logs near {place}", $"lumberjacking at {place}");
+                        ? Pick(
+                            $"{place}에서 광질 중",
+                            $"{place} 광산에서 곡괭이질 중",
+                            $"{place}에서 철 캐는 중",
+                            $"광질, {place}",
+                            $"{place} 광산에 있음, 캐는 중",
+                            $"{place}에서 광맥 찾는 중",
+                            $"{place}에서 계속 캐고 있음")
+                        : Pick(
+                            $"{place}에서 나무 베는 중",
+                            $"{place} 숲에서 벌목 중",
+                            $"{place}에서 통나무 모으는 중",
+                            $"벌목 중, {place}",
+                            $"{place} 숲에 있음, 나무 캐는 중",
+                            $"{place}에서 도끼질 중",
+                            $"{place} 판자 만들 나무 베는 중");
                 case CrafterBehavior:
-                    return Pick($"crafting in {place}", $"at the shop in {place}", $"working, {place}", $"making stuff in {place}");
+                    return Pick(
+                        $"{place} 작업대에서 만드는 중",
+                        $"{place}에서 아이템 만드는 중",
+                        $"{place} 공방에서 일하는 중",
+                        $"만들기, {place}",
+                        $"{place}에서 재료 붓고 있음",
+                        $"{place}에서 작업 중, 손 놓을 수가 없네",
+                        $"{place}에서 물건 만드느라 바쁨");
                 case TravelerBehavior t:
                     return string.IsNullOrEmpty(t.DestinationName)
-                        ? Pick($"on the road near {place}", $"walking, near {place}")
-                        : Pick($"heading to {Humanize(t.DestinationName)}", $"on my way to {Humanize(t.DestinationName)}", $"walking to {Humanize(t.DestinationName)} from {place}");
+                        ? Pick(
+                            $"{place} 근처 걷는 중",
+                            $"{place} 쪽으로 가는 길",
+                            $"{place} 지나가는 중",
+                            $"{place}에서 길 걷고 있음",
+                            $"{place} 근처를 어슬렁어슬렁",
+                            $"{place}에서 발길 닿는 대로")
+                        : Pick(
+                            $"{Humanize(t.DestinationName)} 가는 중",
+                            $"{Humanize(t.DestinationName)} 쪽으로 이동 중",
+                            $"{Humanize(t.DestinationName)}에 가고 있음",
+                            $"{Humanize(t.DestinationName)}까지 좀 남았음",
+                            $"{place}에서 {Humanize(t.DestinationName)} 가는 길",
+                            $"{Humanize(t.DestinationName)} 볼일 보고 오는 중",
+                            $"{place} 지나서 {Humanize(t.DestinationName)} 가는 중",
+                            $"{Humanize(t.DestinationName)}에 곧 도착");
                 case PlayerGroupBehavior:
-                    return Pick($"with a group at {place}", $"grouped up near {place}");
+                    return Pick(
+                        $"{place}에서 파티랑 사냥 중",
+                        $"{place} 근처에서 같이 도는 중",
+                        $"{place}에서 팟 하고 있음",
+                        $"{place} 쪽에서 팀 사냥 중",
+                        $"{place}에서 일행이랑 있음",
+                        $"{place}에서 같이 잡는 중");
                 case PartyMemberBehavior:
-                    return Pick($"with the crew near {place}", $"heading out with a group, {place}");
+                    return Pick(
+                        $"{place}에서 일행 따라가는 중",
+                        $"{place} 쪽으로 팀이랑 이동 중",
+                        $"{place}에서 파티 뒤따라가는 중",
+                        $"{place}까지 일행이랑 오는 중",
+                        $"{place}에서 팀 기다리는 중",
+                        $"{place} 일대에서 같이 사냥 중",
+                        $"{place}에서 팟 따라가는 중");
                 case ShopperBehavior:
-                    return Pick($"shopping in {place}", $"at the vendors in {place}", $"buying regs in {place}");
+                    return Pick(
+                        $"{place}에서 장 보는 중",
+                        $"{place} 상점 훑는 중",
+                        $"{place}에서 레지 사는 중",
+                        $"{place} 시장 구경 중",
+                        $"{place}에서 붕대 사러 왔음",
+                        $"{place} 상점에서 물건 보는 중",
+                        $"{place}에서 살 게 있어서 왔음");
                 case VisitorBehavior:
-                    return Pick($"in {place}", $"hanging around {place}", $"at {place}");
+                    return Pick(
+                        $"{place}에 있음",
+                        $"{place}에서 놀고 있음",
+                        $"{place} 구경 중",
+                        $"{place} 근처에 있음",
+                        $"{place}에서 쉬는 중",
+                        $"{place} 쪽에 볼일 보고 있음");
                 case TamerBehavior:
-                    return Pick($"taming near {place}", $"out with the pets by {place}");
+                    return Pick(
+                        $"{place}에서 테이밍 중",
+                        $"{place} 근처에서 동물 찾는 중",
+                        $"{place}에서 펫 데리고 다니는 중",
+                        $"{place}에서 길들일 거 찾는 중",
+                        $"{place}에서 펫 산책 중",
+                        $"{place} 쪽에서 테임 시도 중",
+                        $"{place}에서 애완동물 기르는 중");
                 case TreasureHunterBehavior:
-                    return Pick($"digging a map near {place}", $"treasure hunting, {place}");
+                    return Pick(
+                        $"{place}에서 땅 파는 중",
+                        $"{place} 근처에서 지도 보고 있음",
+                        $"{place}에서 보물 찾는 중",
+                        $"{place}에서 삽질 중",
+                        $"{place} 지도 하나 풀고 있음",
+                        $"{place} 근처에서 셔블 들고 있음");
                 case GhostExitBehavior:
                 case GhostBehavior:
-                    return Pick($"dead at {place}", $"looking for a res, {place}");
+                    return Pick(
+                        $"{place}에서 리스 찾는 중",
+                        $"{place} 유령 상태임",
+                        $"{place}에서 누워 있음",
+                        $"{place}에서 리스 기다리는 중",
+                        $"{place} 쪽에서 살려달라고 하는 중",
+                        $"{place}에서 시체 상태로 있음");
                 // Last: most fighting brains derive from it.
                 case AdventurerBehavior:
-                    return Pick($"hunting near {place}", $"killing stuff around {place}", $"out by {place}", $"farming near {place}");
+                    return Pick(
+                        $"{place} 근처에서 사냥 중",
+                        $"{place}에서 뭐 잡고 있음",
+                        $"{place} 근처 돌고 있음",
+                        $"{place}에서 사냥 중, 잡템 나오면 알려줌",
+                        $"{place} 쪽에 몹 있음",
+                        $"{place}에서 한 바퀴 도는 중",
+                        $"{place} 근처에서 랩 올리는 중",
+                        $"{place}에서 계속 사냥 중");
                 default:
-                    return Pick($"at {place}", $"around {place}", $"nothing, {place}", $"{place}");
+                    return Pick(
+                        $"{place}에 있음",
+                        $"{place} 근처",
+                        $"{place} 쪽임",
+                        $"{place}에서 멀뚱멀뚱",
+                        $"그냥 {place}",
+                        $"{place}에 있는데 뭐");
             }
         }
 
