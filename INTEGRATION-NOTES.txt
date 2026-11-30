@@ -460,3 +460,147 @@ with the feature.
 
 If deploying playerbots onto a fresh ModernUO clone, re-apply both or T2A pets
 stay unbondable and the trainer sells nothing new.
+
+Stock-file patch: five T2A conveniences (2026-12-01)
+----------------------------------------------------
+
+Five patches, 0022 through 0027. Each one lifts a T2A era check that switched a
+whole feature off, and in every case the feature itself was already written and
+worked the moment the check was gone. Nothing here needs an AOS shard. Every
+change carries an `opl.enable`/`insurance.enable`/`stats.gainDelay`-style switch
+where stock already had one, so an admin can put the old behaviour back in
+modernuo.json without editing code.
+
+patches/0022: Items/Misc/Corpses/Corpse.cs. Your own corpse gathers itself.
+Double-clicking your own corpse - or picking "Open" from its right-click menu -
+now moves everything into your pack at the pack slot it died in, and re-arms
+what you were wearing. This is the AOS quick-loot, and all of it was already in
+the file: Open(from, checkSelfLoot) has the whole gather-and-re-dress loop, and
+PlayerMobile.OnBeforeDeath has always taken the EquipSnapshot it re-equips from.
+What T2A lacked was the bookkeeping, so four checks came off:
+
+  create     - if (Core.AOS && owner.Player && item.Parent == owner.Backpack)
+             + if (owner.Player && item.Parent == owner.Backpack)
+
+             Items that died in the pack are added to the corpse where they sat
+             instead of being re-dropped at a random spot.
+
+  create     - if (owner.Player && Core.AOS) c.SetRestoreInfo(item, item.Location)
+             + if (owner.Player) c.SetRestoreInfo(item, item.Location)
+
+             Remembering the slot is what lets the gather put each item back in
+             the bag where it was.
+
+  create     - else if (Core.AOS && owner is PlayerMobile pm)
+             + else if (owner is PlayerMobile pm)
+                 c.RestoreEquip = pm.EquipSnapshot;
+
+  menu       - if (Core.AOS && _owner == from && from.Alive)
+             + if (_owner == from && from.Alive)        // "Open" entry
+  dbl-click  - Open(from, Core.AOS)
+             + Open(from, true)
+
+Two things worth knowing. Hair and facial hair are skipped, and a death robe you
+are wearing lands on the ground next to the corpse, exactly as on AOS. And
+because items keep their pack coordinates on the corpse, a looter who is not you
+sees them sitting where they were in the bag - again, same as AOS.
+
+patches/0023: Engines/Insurance/Insurance.cs, Mobiles/PlayerMobile.cs and
+Server/Mobiles/Mobile.cs. Item insurance works on T2A. Insurance.Enabled was
+ServerFeatureFlags.InsuranceEnabled, filled from
+
+  - ServerConfiguration.GetSetting("insurance.enable", Core.AOS)
+  + ServerConfiguration.GetSetting("insurance.enable", true)
+
+so on T2A the self context menu had no insurance entry, ToggleItemInsurance
+refused, and CheckItemInsuranceOnDeath answered false before it looked at the
+item. Turning the flag on is enough for the fee, the death check and the killer's
+reward, because none of them ask the expansion:
+
+  - right-click yourself: "Toggle Item Insurance", target an item, 600 gp comes
+    out of your bank box and the item reads "insured" in its tooltip.
+  - also there: "Auto Renew Inventory Insurance". With it on, each insured item
+    costs 600 gp from the bank at death (300 when a player, or a player's pet,
+    killed you) and the item stays with you; with it off, the item still comes
+    back once and then loses its insurance.
+  - 300 gp per insured item is deposited into the bank box of whoever killed
+    you, as on AOS.
+  - insured items go back into the pack instead of the corpse, and 0023 also
+    flattens nested bags first (PlayerMobile.OnBeforeDeath lost its Core.AOS
+    guard) so a ring insured inside a pouch is not left behind on the corpse,
+    and sets Mobile.RetainPackLocsOnDeath to true so the pack is not shuffled
+    on every death.
+
+The refuse list is stock: CanInsure still turns down containers, stackables,
+cursed, newbied, blessed, mounts and death shrouds.
+
+patches/0024: Configuration/ExpansionConfiguration.cs. Item tooltips (OPL) on
+T2A. ObjectPropertyList.Enabled defaulted to Core.AOS, so on T2A the server never
+built a property list and never sent the 0xD6/0xDC pair that draws one:
+
+  - ServerConfiguration.GetSetting("opl.enable", Core.AOS)
+  + ServerConfiguration.GetSetting("opl.enable", true)
+
+Nothing in the property list is AOS content - name, weight, hue, and whatever the
+item adds - and the client side is fine: ClassicUO asks the server for the list
+the first time the mouse rests on a serial (ObjectPropertiesListManager.Contains
+-> mega-cliloc request) with no client-version check, and the shard's UO data is
+7.0.23.1, so every cliloc in the list exists in the client's own cliloc files.
+
+Single click is deliberately untouched: IncomingEntityPackets.SingleClickProps
+still gets set only on an AOS shard, so a T2A click still prints the classic
+name through OnSingleClick (including the ones that print extra text, like the
+runebook's description and crafter). The tooltip comes from hovering.
+
+patches/0025: Items/Skill Items/Magical/Runebook.cs, Gumps/RunebookGump.cs and
+Spells/Fourth/Recall.cs. A runebook works for anyone. The book's Recall button
+used to check that the caster had Recall in a spellbook and then cast it with no
+book attached: reagents from the pack, mana, and 40 magery (the spell line; 20
+for a scroll). It now casts through the book, which is what makes it a magic
+item:
+
+  - Gumps/RunebookGump.cs case 3: HasSpell(from, 31) check dropped, and
+    new RecallSpell(from, e) -> new RecallSpell(from, e, _book, _book)
+  - Spells/Fourth/Recall.cs: GetCastSkills answers 0/0 whenever a book is
+    carried (it was Core.SE && m_Book != null), GetMana answers 0 with a book,
+    and Effect no longer requires or spends a charge (CurCharges still counts
+    the recall scrolls you drop in, it just no longer pays for the trip)
+  - Items/.../Runebook.cs: UseDelay 7s -> 1s ("This book needs time to
+    recharge"). One second still stops a double-click from firing two trips.
+
+Gate Travel and Sacred Journey from the book are untouched: they still cast the
+spell, with its reagents and skill. Charges can still be topped up with recall
+scrolls, and a book that has none works anyway.
+
+patches/0026: Skills/SkillCheck.cs. Stats rise faster. A stat point was one per
+ten minutes on T2A, which is why a T2A stat took days to settle:
+
+  - ServerConfiguration.GetSetting("stats.gainDelay", TimeSpan.FromMinutes(Core.ML ? 0.05 : 10))
+  + ServerConfiguration.GetSetting("stats.gainDelay", TimeSpan.FromMinutes(Core.ML ? 0.05 : 1))
+
+One minute now, and stats.gainDelay=00:10:00 in modernuo.json restores the old
+wait. stats.statMax, stats.gainChanceMultiplier and the stat locks are unchanged.
+
+patches/0027: Items/Skill Items/Misc/Bandage.cs, Mobiles/PlayerMobile.cs and
+Mobiles/BaseCreature.cs. Bandages do not slip, reach two tiles, and finish
+sooner.
+
+  - The slip is gone. On T2A any damage at all set the disruption threshold to
+    0, so every hit printed "Your fingers slip!" and shaved the heal:
+      PlayerMobile.OnDamage and BaseCreature.OnDamage, !Core.AOS branch,
+      disruptThreshold = 0 -> int.MaxValue
+    The threshold is what AoS uses (18 from a player, 25 from anything else) and
+    no hit reaches int.MaxValue, so the bandage runs its clock and rolls its
+    full heal. AoS behaviour is unchanged.
+  - Range is 2 on both eras (it was Core.AOS ? 2 : 1), so you no longer have to
+    stand on the patient.
+  - The heal clock is the AoS one on both eras: 5s + 0.5s per 10 dex under 120
+    on yourself, a flat 2s on a pet, 3.2s - sin(dex/130)*2.5 on anyone else, and
+    +5s when you are bandaging someone back from the dead. T2A's numbers were
+    9.4s + 0.6s per 10 dex on yourself and 3/4/5s plus the res wait on others.
+  - The heal *amount* stays era-specific: T2A's anatomy/5 + healing/2 + 10 arm of
+    the formula heals more than AoS's, so there was nothing to improve there.
+
+If deploying playerbots onto a fresh ModernUO clone, re-apply 0022 through 0027
+or the shard keeps the T2A behaviour it had: no self-loot, no insurance, no
+tooltips, a runebook only a mage can use, and slipping bandages.

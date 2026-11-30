@@ -1,0 +1,106 @@
+diff --git a/Projects/UOContent/Gumps/RunebookGump.cs b/Projects/UOContent/Gumps/RunebookGump.cs
+index 7134e3e0..26164107 100644
+--- a/Projects/UOContent/Gumps/RunebookGump.cs
++++ b/Projects/UOContent/Gumps/RunebookGump.cs
+@@ -317,16 +317,20 @@ public override void OnResponse(NetState state, in RelayInfo info)
+                 }
+             case 3: // Recall
+                 {
+-                    if (!HasSpell(from, 31))
+-                    {
+-                        from.SendLocalizedMessage(500015); // You do not have that spell!
+-                        break;
+-                    }
+-
++                    // This used to ask if the caster had Recall in a spellbook
++                    // and then cast it cold: reagents from the pack, magery
++                    // skill, and no charge spent, because no book was passed.
++                    // The book is handed in as the scroll now, the way its
++                    // "use charges" path always did. That is what makes it a
++                    // magic item rather than a shortcut to the spell: no
++                    // reagents (Spell.ConsumeReagents answers on a non-null
++                    // scroll), no magery (RecallSpell.GetCastSkills zeroes it
++                    // when a book is carried) and no charge (RecallSpell.Effect
++                    // no longer decrements CurCharges).
+                     SendTargetCoordinates(from, e.Location, e.Map);
+ 
+                     _book.OnTravel();
+-                    new RecallSpell(from, e).Cast();
++                    new RecallSpell(from, e, _book, _book).Cast();
+                     break;
+                 }
+             case 4: // Gate
+diff --git a/Projects/UOContent/Items/Skill Items/Magical/Runebook.cs b/Projects/UOContent/Items/Skill Items/Magical/Runebook.cs
+index f9ecdfa2..2613ce0d 100644
+--- a/Projects/UOContent/Items/Skill Items/Magical/Runebook.cs	
++++ b/Projects/UOContent/Items/Skill Items/Magical/Runebook.cs	
+@@ -13,7 +13,11 @@ namespace Server.Items;
+ [SerializationGenerator(4, false)]
+ public partial class Runebook : Item, ISecurable, ICraftable
+ {
+-    public static readonly TimeSpan UseDelay = TimeSpan.FromSeconds(7.0);
++    // "This book needs time to recharge" - the pause a book takes after a trip.
++    // Seven seconds was the old wait, long enough that a second hop meant
++    // waiting it out. One second still keeps a double-click from firing two
++    // trips, and the trip itself no longer costs a charge (patch 0025).
++    public static readonly TimeSpan UseDelay = TimeSpan.FromSeconds(1.0);
+ 
+     [InvalidateProperties]
+     [SerializableField(0)]
+diff --git a/Projects/UOContent/Spells/Fourth/Recall.cs b/Projects/UOContent/Spells/Fourth/Recall.cs
+index fd40bcfe..ae60b7a8 100644
+--- a/Projects/UOContent/Spells/Fourth/Recall.cs
++++ b/Projects/UOContent/Spells/Fourth/Recall.cs
+@@ -38,6 +38,11 @@ public RecallSpell(Mobile caster, RunebookEntry entry = null, Runebook book = nu
+ 
+         public override SpellCircle Circle => SpellCircle.Fourth;
+ 
++        // A trip off a runebook is the book's magic, not the caster's: no mana
++        // is spent on it, the way a recall scroll spends none. A plain Recall
++        // cast, or one from a scroll in the pack, keeps its mana cost.
++        public override int GetMana() => m_Book != null ? 0 : base.GetMana();
++
+         public void Effect(Point3D loc, Map map, bool checkMulti)
+         {
+             if (Sigil.ExistsOn(Caster))
+@@ -84,18 +89,19 @@ public void Effect(Point3D loc, Map map, bool checkMulti)
+             {
+                 Caster.SendLocalizedMessage(501942); // That location is blocked.
+             }
+-            else if (m_Book?.CurCharges <= 0)
+-            {
+-                Caster.SendLocalizedMessage(502412); // There are no charges left on that item.
+-            }
++            // The runebook's charge check sat here: "There are no charges left
++            // on that item" when m_Book.CurCharges <= 0. A book on this shard
++            // travels without spending what it holds (the comment inside the
++            // branch says what changed), so there is nothing to run out of and
++            // the check is gone.
+             else if (CheckSequence())
+             {
+                 BaseCreature.TeleportPets(Caster, loc, map, true);
+ 
+-                if (m_Book != null)
+-                {
+-                    --m_Book.CurCharges;
+-                }
++                // A recall taken from a runebook used to spend one of the book's
++                // charges. CurCharges still counts the recall scrolls dropped
++                // into the book and still shows in the gump - a trip just no
++                // longer spends it.
+ 
+                 Caster.PlaySound(0x1FC);
+                 Caster.MoveToWorld(loc, map);
+@@ -109,7 +115,11 @@ public override void GetCastSkills(out double min, out double max)
+             {
+                 min = max = 0;
+             }
+-            else if (Core.SE && m_Book != null) // recall using Runebook charge
++            // A recall taken from a runebook asks for no magery at all. T2A ran
++            // this branch only on an SE shard, so a T2A book fell through to
++            // MagerySpell's numbers and wanted 20 magery (the scroll line) before
++            // it would take you anywhere, which is why a fighter's book refused.
++            else if (m_Book != null) // recall using a runebook
+             {
+                 min = max = 0;
+             }

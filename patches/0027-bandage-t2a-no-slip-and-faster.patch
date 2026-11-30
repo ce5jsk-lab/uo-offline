@@ -1,0 +1,105 @@
+diff --git a/Projects/UOContent/Items/Skill Items/Misc/Bandage.cs b/Projects/UOContent/Items/Skill Items/Misc/Bandage.cs
+index bcf59d04..29d6e0b5 100644
+--- a/Projects/UOContent/Items/Skill Items/Misc/Bandage.cs	
++++ b/Projects/UOContent/Items/Skill Items/Misc/Bandage.cs	
+@@ -13,7 +13,9 @@ namespace Server.Items;
+ [SerializationGenerator(0, false)]
+ public partial class Bandage : Item, IDyable
+ {
+-    public static int Range = Core.AOS ? 2 : 1;
++    // Two tiles instead of one: T2A made you stand on the patient's heels, AoS
++    // let the bandage reach one step out. Same number both eras now (patch 0027).
++    public static int Range = 2;
+ 
+     [Constructible]
+     public Bandage(int amount = 1) : base(0xE21)
+@@ -486,43 +488,28 @@ public static BandageContext BeginHeal(Mobile healer, Mobile patient)
+             double seconds;
+             var resDelay = patient.Alive ? 0.0 : 5.0;
+ 
++            // The AoS clock on both eras. T2A took 9.4s on yourself, plus 0.6s
++            // per ten dex under 120, so a 100 dex character waited 10.6s for a
++            // bandage that now lands in 6s - and the non-self formulas are just
++            // as much shorter. The formula below is unchanged from the AoS
++            // branch: 5s + 0.5s per 10 dex under 120 on yourself, a flat 2s on a
++            // pet (veterinary), and 3.2s - sin(dex/130)*2.5 on anyone else, plus
++            // the 5s resurrection wait when the patient is dead.
+             if (onSelf)
+             {
+-                if (Core.AOS)
+-                {
+-                    seconds = 5.0 + 0.5 * ((double)(120 - dex) / 10); // TODO: Verify algorithm
+-                }
+-                else
+-                {
+-                    seconds = 9.4 + 0.6 * ((double)(120 - dex) / 10);
+-                }
++                seconds = 5.0 + 0.5 * ((double)(120 - dex) / 10); // TODO: Verify algorithm
+             }
+-            else if (Core.AOS && GetPrimarySkill(patient) == SkillName.Veterinary)
++            else if (GetPrimarySkill(patient) == SkillName.Veterinary)
+             {
+                 seconds = 2.0;
+             }
+-            else if (Core.AOS)
+-            {
+-                if (dex < 204)
+-                {
+-                    seconds = 3.2 - Math.Sin((double)dex / 130) * 2.5 + resDelay;
+-                }
+-                else
+-                {
+-                    seconds = 0.7 + resDelay;
+-                }
+-            }
+-            else if (dex >= 100)
+-            {
+-                seconds = 3.0 + resDelay;
+-            }
+-            else if (dex >= 40)
++            else if (dex < 204)
+             {
+-                seconds = 4.0 + resDelay;
++                seconds = 3.2 - Math.Sin((double)dex / 130) * 2.5 + resDelay;
+             }
+             else
+             {
+-                seconds = 5.0 + resDelay;
++                seconds = 0.7 + resDelay;
+             }
+ 
+             var context = GetContext(healer);
+diff --git a/Projects/UOContent/Mobiles/BaseCreature.cs b/Projects/UOContent/Mobiles/BaseCreature.cs
+index 8b77b557..6b9dcaa8 100644
+--- a/Projects/UOContent/Mobiles/BaseCreature.cs
++++ b/Projects/UOContent/Mobiles/BaseCreature.cs
+@@ -1647,7 +1647,10 @@ public override void OnDamage(int amount, Mobile from, bool willKill)
+             // NPCs can use bandages too!
+             if (!Core.AOS)
+             {
+-                disruptThreshold = 0;
++                // Same as PlayerMobile.OnDamage: T2A slipped the bandage on any
++                // damage at all, and that slip is gone (patch 0027). A pet or a
++                // bot healing itself in a fight keeps its bandage.
++                disruptThreshold = int.MaxValue;
+             }
+             else if (from?.Player == true)
+             {
+diff --git a/Projects/UOContent/Mobiles/PlayerMobile.cs b/Projects/UOContent/Mobiles/PlayerMobile.cs
+index 6a4eef31..bab28dfd 100644
+--- a/Projects/UOContent/Mobiles/PlayerMobile.cs
++++ b/Projects/UOContent/Mobiles/PlayerMobile.cs
+@@ -2350,7 +2350,12 @@ public override void OnDamage(int amount, Mobile from, bool willKill)
+ 
+             if (!Core.AOS)
+             {
+-                disruptThreshold = 0;
++                // Every point of damage used to slip a T2A bandage (threshold
++                // 0), which is the "Your fingers slip!" a fight interrupted over
++                // and over. Slips are gone (patch 0027): the threshold is high
++                // enough that no hit reaches it, so the bandage runs its full
++                // clock and heals for what it rolled. AoS keeps 18/25 below.
++                disruptThreshold = int.MaxValue;
+             }
+             else if (from?.Player == true)
+             {
