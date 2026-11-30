@@ -1,7 +1,7 @@
-# haggle_broke.txt — the buyer can't actually cover it. {price}.
+# haggle_broke.txt — 사려고 했는데 돈이 모자랄 때. {price}.
 
-hold on im short
-nvm dont have it on me
-gotta hit the bank
-im broke lol nvm
-crap i dont have {price}
+잠깐, 돈이 모자라
+아니다 지금 들고 있던 게 없네
+은행 좀 갔다 와야겠다
+나 거지야 ㅋ 아니다
+아 {price} 없네

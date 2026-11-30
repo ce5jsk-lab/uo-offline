@@ -78,6 +78,62 @@ namespace Server.CustomBots
             "wat u got", "selling", "wts?", "what are u selling",
         };
 
+        // ---- Korean ---------------------------------------------------------
+        //
+        // The same haggle, typed the way Korean types it: one unbroken word
+        // with the particle and the verb welded on — "얼마예요?", "할버드
+        // 살게요". Every list below is matched inside the packed line
+        // (BotKorean), so a space where a Korean player put none does not
+        // hide the phrase the way an English word boundary would.
+        //
+        // Bare "삽니다" (I buy) is deliberately an ACCEPT rather than a
+        // stock question: said to a hawker it means "sell it to me", and
+        // the answer it gets is the price and the handshake.
+        private static readonly string[] KoreanPriceAsks =
+        {
+            "얼마", "가격", "시세", "몇전", "몇골드", "몇금", "값",
+            "어케팜", "어떻게팜", "어떻게파", "어케파",
+        };
+
+        private static readonly string[] KoreanStockAsks =
+        {
+            "뭐팔", "뭘팔", "뭐파", "뭘파", "무슨물건", "물건뭐", "뭐있",
+            "뭐가있", "파는거", "파는것", "재고", "구입", "사고싶", "사고싶어",
+        };
+
+        // Multi-syllable "yes, sold" — safe anywhere near a seller.
+        private static readonly string[] KoreanAcceptSaid =
+        {
+            "살게", "살께", "살래", "살테", "사겠", "사요", "삽니다", "삼니다",
+            "줄게", "줄께", "가져갈", "구매", "살수있",
+        };
+
+        // Short answers that only mean "sold" when they ARE the line: "콜"
+        // is yes, "콜라" is not.
+        private static readonly string[] KoreanAcceptOnly =
+        {
+            "콜", "오케이", "오키", "ㅇㅋ", "ㄱㄱ", "좋아", "좋아요", "그래", "네",
+        };
+
+        private static readonly string[] KoreanRejectSaid =
+        {
+            "안살", "안사", "못사", "비싸", "비쌈", "됐어", "됐습니다", "됐음",
+            "됐다", "관둘", "그만", "다른데", "안할", "싫어", "싫습니다",
+        };
+
+        private static readonly string[] KoreanRejectOnly =
+        {
+            "아니", "아니요", "패스", "나중에",
+        };
+
+        // A "yes" that also carries one of these is not a yes. Korean says
+        // "안 살래" (I won't buy it), which contains "살래" — without this,
+        // the accept test below would shake hands with it.
+        private static readonly string[] KoreanNegations =
+        {
+            "안살", "안사", "못사", "안삼", "싫", "안할", "안삽니다", "안살게",
+        };
+
         // -----------------------------------------------------------------
         // Returns true when this utterance was shop talk and got handled —
         // the caller then stops, so the generic "dunno" shrug never lands
@@ -112,13 +168,26 @@ namespace Server.CustomBots
             // Already shaken on a price? Then everything is about payment.
             int agreed = BotShop.AgreedPriceFor(stock, speaker.Serial);
 
-            if (MatchesAny(lower, StockAsks))
+            if (MatchesAny(lower, StockAsks) || BotKorean.Says(lower, KoreanStockAsks))
             {
                 Reply(bot, speaker, "shop_stock", stock, stock.Asking);
                 return true;
             }
 
-            if (MatchesAny(lower, PriceAsks) || MentionsGoods(lower, stock))
+            // An explicit "I am buying it" is answered with the handshake,
+            // not with a price list: "할버드 살게요" is a done deal, not a
+            // question about the halberd, and quoting the price back at it
+            // reads like a hawker who was not listening. Placed above the
+            // goods branch for that reason — and skipped when a number is in
+            // the line, because "할버드 4천에 살게" is a bid, not a yes.
+            if (SaysBuying(lower) && ParseGold(lower) == 0)
+            {
+                AcceptDeal(bot, speaker, stock, agreed);
+                return true;
+            }
+
+            if (MatchesAny(lower, PriceAsks) || BotKorean.Says(lower, KoreanPriceAsks) ||
+                MentionsGoods(lower, stock))
             {
                 // Naming the goods with a number in the same breath is an
                 // offer, not a question: "3k for the halberd".
@@ -139,19 +208,7 @@ namespace Server.CustomBots
 
             if (ReadsAsAccept(lower, engaged))
             {
-                // "ok" means ok to the last number the SELLER named, which
-                // after any haggling is its counter, not the asking price it
-                // has already come down from. Falling back to Asking here
-                // charged the buyer full price for a deal they had just been
-                // offered cheaper, and the only symptom was the bot standing
-                // at the trade window refusing to accept coin that looked
-                // like exactly what was agreed.
-                int quoted = BotShop.LastQuoteFor(stock, speaker.Serial);
-                int price = agreed > 0 ? agreed
-                          : quoted > 0 ? quoted
-                          : stock.Asking;
-                BotShop.Agree(stock, speaker.Serial, price);
-                Reply(bot, speaker, "shop_paynow", stock, price);
+                AcceptDeal(bot, speaker, stock, agreed);
                 return true;
             }
 
@@ -173,6 +230,32 @@ namespace Server.CustomBots
             return false;
         }
 
+        // Shaking hands. The price is the one already on the table: the
+        // number this buyer and this seller settled on, or the last number
+        // the SELLER named (its counter), or the asking price if neither.
+        //
+        // Falling back to Asking charged a buyer full price for a deal they
+        // had just been offered cheaper, and the only symptom was the bot
+        // standing at the trade window refusing to accept coin that looked
+        // like exactly what was agreed.
+        private static void AcceptDeal(PlayerBot bot, Mobile speaker, ShopStock stock, int agreed)
+        {
+            int quoted = BotShop.LastQuoteFor(stock, speaker.Serial);
+            int price = agreed > 0 ? agreed
+                      : quoted > 0 ? quoted
+                      : stock.Asking;
+            BotShop.Agree(stock, speaker.Serial, price);
+            Reply(bot, speaker, "shop_paynow", stock, price);
+        }
+
+        // The unambiguous half of "yes" — "ill take it", "할버드 살게요",
+        // "삽니다" — as opposed to the words that only mean yes mid-haggle
+        // ("ok", "콜"). Korean says no with the same syllables it says yes
+        // ("안 살래요"), so a negation vetoes it.
+        private static bool SaysBuying(string lower) =>
+            (MatchesAny(lower, StrongAccepts) || BotKorean.Says(lower, KoreanAcceptSaid)) &&
+            !BotKorean.Says(lower, KoreanNegations);
+
         // Does this read as "yes, sold" / "no thanks"? `engaged` is whether
         // this player is already mid-conversation with this seller: the
         // vague words ("ok", "sure", "no") only count once they are, or a
@@ -181,10 +264,25 @@ namespace Server.CustomBots
         // Public and pure so the phrase rules can be tested without
         // standing a hawker up at a bank.
         public static bool ReadsAsAccept(string lower, bool engaged) =>
-            MatchesAny(lower, StrongAccepts) || (engaged && MatchesAny(lower, WeakAccepts));
+            MatchesAny(lower, StrongAccepts) ||
+            (engaged && MatchesAny(lower, WeakAccepts)) ||
+            KoreanAccepts(lower, engaged);
 
         public static bool ReadsAsReject(string lower, bool engaged) =>
-            MatchesAny(lower, StrongRejects) || (engaged && MatchesAny(lower, WeakRejects));
+            MatchesAny(lower, StrongRejects) ||
+            (engaged && MatchesAny(lower, WeakRejects)) ||
+            BotKorean.Says(lower, KoreanRejectSaid) ||
+            BotKorean.SaysOnly(lower, KoreanRejectOnly);
+
+        // Korean yes. "살게요" is unambiguous on its own; the one-word
+        // answers ("콜", "좋아") only count once this player is already
+        // haggling with this seller, exactly like the English "ok". And
+        // "안 살래요" is the same syllables refusing, so a negation vetoes
+        // the accept.
+        private static bool KoreanAccepts(string lower, bool engaged) =>
+            (BotKorean.Says(lower, KoreanAcceptSaid) ||
+             (engaged && BotKorean.SaysOnly(lower, KoreanAcceptOnly))) &&
+            !BotKorean.Says(lower, KoreanNegations);
 
         // -----------------------------------------------------------------
         private static bool Offer(PlayerBot bot, Mobile speaker, ShopStock stock, int offer)
@@ -300,6 +398,10 @@ namespace Server.CustomBots
                     j++;
                 }
 
+                // "3k" is the English shorthand for the same thing; "3천"
+                // and "1만" are the Korean one. Both put the scale after the
+                // digits, and both are read here so a price is a price in
+                // either language.
                 var span = text[i..j].Replace(",", "", StringComparison.Ordinal);
                 bool k = j < text.Length && (text[j] == 'k' || text[j] == 'K');
 
@@ -310,6 +412,11 @@ namespace Server.CustomBots
                     {
                         value *= 1000;
                     }
+                    else if (BotKorean.TryMoneyScale(text, j, out int scale, out _))
+                    {
+                        value *= scale;
+                    }
+
                     int gold = (int)Math.Round(value);
                     if (gold > 0 && gold < 100_000_000)
                     {
@@ -324,7 +431,8 @@ namespace Server.CustomBots
 
         // A message that is ONLY a number ("4k", "3500", "2.5k?"). Used
         // for the bare-offer case so ordinary chat with a digit in it
-        // ("meet me at 2 pm") doesn't read as a bid.
+        // ("meet me at 2 pm") doesn't read as a bid. "3천" and "2만원" are
+        // the same bid written the Korean way.
         private static int ParseBareGold(string text)
         {
             var t = text.Trim().TrimEnd('?', '!', '.', ' ');
@@ -335,7 +443,8 @@ namespace Server.CustomBots
 
             foreach (var c in t)
             {
-                if (!char.IsDigit(c) && c != 'k' && c != 'K' && c != '.' && c != ',')
+                if (!char.IsDigit(c) && c != 'k' && c != 'K' && c != '.' && c != ',' &&
+                    c != '천' && c != '만' && c != '원')
                 {
                     return 0;
                 }
@@ -346,12 +455,22 @@ namespace Server.CustomBots
         // Did they name the thing on offer? The stock noun carries its
         // adjectives ("exceptional halberd"), so match on the last word —
         // nobody types the whole thing.
+        //
+        // Korean names it in Korean: "할버드 5천". The alias table appends
+        // the English noun the stock row is written in, which is the same
+        // bridge BotAppraisal already builds for "hally" and "regs".
         private static bool MentionsGoods(string lower, ShopStock stock)
         {
             var noun = stock.Noun;
             int sp = noun.LastIndexOf(' ');
             var head = sp >= 0 ? noun[(sp + 1)..] : noun;
-            return head.Length >= 3 && lower.Contains(head, StringComparison.Ordinal);
+
+            if (head.Length >= 3 && lower.Contains(head, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            return BotAppraisal.Mentions(BotAppraisal.ExpandSlang(lower), noun);
         }
 
         private static string StripName(string lower, string botName)
@@ -418,6 +537,7 @@ namespace Server.CustomBots
                     return true;
                 }
             }
+
             return false;
         }
     }

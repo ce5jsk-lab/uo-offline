@@ -1,4 +1,4 @@
-{actor} sold {other} at the bank {when}
-{actor} flipped {other} for 2k
-someone actually bought {other} off {actor}
-{actor}s pet business is doing well. {other} just sold
+{actor}가 은행에서 {other} 팔았대 {when}
+{actor}가 {other} 2k에 넘겼대
+누가 진짜 {actor}한테서 {other} 사갔대
+{actor} 펫 장사 잘 되네. {other} 방금 팔렸대

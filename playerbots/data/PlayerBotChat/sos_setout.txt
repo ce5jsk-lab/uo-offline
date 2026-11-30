@@ -1,5 +1,6 @@
-# sos_setout.txt — the buyer sets out to chase the map.
-right, off to find this wreck cargo
-this map leads inland, lets see
-buried cargo, here i come
-if i dont come back, the maps cursed
+# sos_setout.txt — 지도를 사서 보물을 찾으러 떠나는 구매자.
+
+자, 이 배 화물 찾으러 간다
+이 지도는 안쪽으로 가리키네, 가보자
+묻힌 화물, 간다
+못 돌아오면 지도에 저주가 있는 거다

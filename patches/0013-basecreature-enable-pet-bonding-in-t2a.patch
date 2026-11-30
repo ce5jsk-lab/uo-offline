@@ -1,0 +1,42 @@
+diff --git a/Projects/UOContent/Mobiles/BaseCreature.cs b/Projects/UOContent/Mobiles/BaseCreature.cs
+index f64a289..8b77b55 100644
+--- a/Projects/UOContent/Mobiles/BaseCreature.cs
++++ b/Projects/UOContent/Mobiles/BaseCreature.cs
+@@ -973,7 +973,14 @@ public bool Summoned
+         public static bool BondingEnabled { get; private set; }
+ 
+         public virtual bool IsBondable => BondingEnabled && !Summoned;
+-        public virtual TimeSpan BondingDelay => TimeSpan.FromDays(7.0);
++
++        // A live shard asks for seven real days of feeding. This is a
++        // single-player T2A world: the tamer is feeding a llama beside a
++        // campfire, not paying a subscription, and ten minutes is long
++        // enough to feel like a ritual and short enough to finish before
++        // bed. Nothing else about bonding changes - the same two feeds,
++        // the same CheckFeed branch, the same 1049666 message.
++        public virtual TimeSpan BondingDelay => TimeSpan.FromMinutes(10.0);
+         public virtual TimeSpan BondingAbandonDelay => TimeSpan.FromDays(1.0);
+ 
+         public override bool CanRegenHits => !IsDeadPet && !Summoned && base.CanRegenHits;
+@@ -4051,7 +4058,20 @@ public virtual void Shout(PlayerMobile pm)
+ 
+         public static void Configure()
+         {
+-            BondingEnabled = ServerConfiguration.GetSetting("taming.enableBonding", Core.LBR);
++            // Bonding used to be a Core.LBR feature: on a T2A shard IsBondable
++            // was false, CheckFeed never started the process, and a pet could
++            // never be bonded - which also meant no pet could ever die as a
++            // dead pet and be brought back, because OnDeath only takes that
++            // path `if (IsBonded)`.
++            //
++            // None of the code bonding touches is era-gated: CheckFeed, the
++            // bonded branch of OnDeath, ResurrectPet, the bandage
++            // resurrection in Bandage.cs and PetResurrectGump all run on any
++            // expansion. The gate was about live shards' expansion schedule,
++            // not about T2A being unable to hold a bond. So the default here
++            // is on, and an admin who disagrees has the same setting they
++            // always had: taming.enableBonding=false.
++            BondingEnabled = ServerConfiguration.GetSetting("taming.enableBonding", true);
+         }
+ 
+         public void BeginDeleteTimer()

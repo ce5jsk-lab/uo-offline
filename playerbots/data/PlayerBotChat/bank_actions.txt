@@ -1,7 +1,8 @@
-# bank_actions.txt — what bots say when "using" the bank.
-# These are real UO commands. 'bank' opens the bank box; 'withdraw N'
-# pulls gold from the bank. Saying them out loud is what a real player
-# does, so bots saying them mid-bank-crowd is pitch perfect.
+# bank_actions.txt — 봇이 은행에서 "쓰는" 대사.
+# 전부 실제 울온 명령어다. 'bank'는 은행 상자를 열고, 'withdraw N'은
+# 은행에서 골드를 인출한다. 진짜 유저도 이걸 입으로 치면서 은행에 서
+# 있으니, 봇이 사람 많은 은행에서 이걸 읊으면 딱 맞는다.
+# 주의: 아래 줄은 명령어 그대로다. 번역하면 안 된다(BotBanking이 읽는다).
 
 bank
 bank

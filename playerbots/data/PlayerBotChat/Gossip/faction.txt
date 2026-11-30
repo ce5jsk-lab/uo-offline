@@ -1,7 +1,7 @@
-{other} killed {actor} in the shield war at {place}
-order chaos fight at {place}. {actor} got cut down
-saw {other} kill {actor} at {place}. shield war again
-{actor} died in the faction fight at {place} {when}
-big fight at {place} {when}. {other} got {actor}
-the war took {actor} at {place}
-guards just watched {other} kill {actor} at {place}
+{place} 방패 전쟁에서 {other}가 {actor} 죽였대
+{place}에서 오더랑 카오스 싸웠대. {actor}가 거기서 죽었어
+{place}에서 {other}가 {actor} 죽이는 거 봤어. 또 방패 전쟁이야
+{actor} {place} 진영 싸움에서 죽었대 {when}
+{place}에서 큰 싸움 있었대 {when}. {other}가 {actor} 잡았어
+전쟁이 {place}에서 {actor} 데려갔어
+{place}에서 가드들이 {other}가 {actor} 죽이는 걸 구경만 했대

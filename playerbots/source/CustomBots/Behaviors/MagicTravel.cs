@@ -585,7 +585,7 @@ namespace Server.CustomBots
 
                 if (Utility.RandomDouble() < 0.35)
                 {
-                    try { _bot.Say("cant get this spell off"); } catch { }
+                    try { _bot.Say("주문이 안 나가네"); } catch { }
                 }
                 Console.WriteLine(
                     $"[MagicTravel] {_bot.Name}: recall wouldn't take " +
@@ -654,7 +654,7 @@ namespace Server.CustomBots
             // (players, other bots) can hop through.
             if (Utility.RandomDouble() < 0.6)
             {
-                bot.Say($"gate to {destName.ToLowerInvariant()} up, hurry");
+                bot.Say($"{destName} 게이트 열었어, 빨리 와");
             }
 
             SayMantra(bot, "Vas Rel Por");

@@ -1,10 +1,10 @@
-# warband_join.txt — a faction-mate answering the muster.
+# warband_join.txt — 소집에 응하는 같은 진영 동료.
 
-with you
-lets hunt them
-was hoping for a fight
-in — lead on
-im in
-lets go
-finally a fight
-count me in
+같이 간다
+쟤들 잡으러 가자
+싸움 하나 기다렸는데
+낀다, 앞장서
+나 감
+가자
+드디어 싸움이다
+나도 낀다

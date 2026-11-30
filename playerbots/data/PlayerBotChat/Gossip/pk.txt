@@ -1,15 +1,15 @@
-# someone else's murder. {actor} = victim, {other} = killer
-{other} got {actor} at {place} {when}
-{actor} got pk'd at {place}. dry looted
-{other} is working {place}. got {actor} {when}
-dont go {place} alone. {other} got {actor} there
-heard {actor} went down to {other} out at {place}
-{other} again. {actor} this time. {place}
-{actor} lost a full kit to {other} at {place}
-{other} was at {place} {when}. {actor} didnt make it back
-anyone seen {actor}? {other} got em at {place}
-{other} pk'd {actor} near {place}. same crew as before i bet
-{actor} got jumped at {place}
-someone said {other} killed {actor} at {place}. wouldnt surprise me
-id stay off the road by {place} for a bit
-{actor} went to {place} {when} and only {other} came back
+# 남의 피케 사건. {actor} = 당한 사람, {other} = 피케
+{other}가 {place}에서 {actor} 잡았대 {when}
+{actor} {place}에서 피케 맞았대. 싹 털렸대
+{other} {place}에서 활동 중이래. {actor} 잡았대 {when}
+{place} 혼자 가지 마. {other}가 거기서 {actor} 잡았어
+{actor} {place}에서 {other}한테 당했다더라
+또 {other}야. 이번엔 {actor}. {place}
+{actor} {place}에서 {other}한테 템 한 세트 다 털렸대
+{other} {place}에 있었대 {when}. {actor} 못 돌아왔어
+{actor} 본 사람? {place}에서 {other}한테 당했대
+{other}가 {place} 근처에서 {actor} 잡았대. 또 그 패거리겠지
+{actor} {place}에서 습격당했대
+{other}가 {place}에서 {actor} 죽였다는 말 있던데. 놀랍지도 않네
+{place} 근처 길은 당분간 피해
+{actor} {place} 갔는데 {when} {other}만 돌아왔대

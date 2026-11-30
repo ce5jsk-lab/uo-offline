@@ -1,5 +1,5 @@
-# thunt_dig.txt — mid-dig muttering at the site.
-should be right here...
-the map says HERE, so wheres the chest
-few more feet, i can feel it
-this better not be another decoy spot
+# thunt_dig.txt — 현장에서 파면서 중얼거리는 말.
+여기쯤이어야 하는데...
+지도엔 여기라고 나오는데, 상자는 어디
+조금만 더, 느낌 온다
+이번에야말로 진짜 좌표여야 하는데

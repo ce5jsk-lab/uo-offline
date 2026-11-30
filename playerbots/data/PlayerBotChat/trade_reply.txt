@@ -1,11 +1,11 @@
-# trade_reply.txt — the seller names a price.
+# trade_reply.txt — 판매자가 값을 부를 때.
 
-800 gold
-2k, firm
-for you? 500
-1200 and its yours
-best i can do is 900
-gm made, 1500
-600, cant go lower
-i'll give you 300 for it
-deal at 700
+800 골드
+2천, 고정
+너라서 500
+1200이면 네 거
+내가 해줄 수 있는 건 900
+GM제, 1500
+600, 이 밑으로는 안 됨
+300에 줄게
+700이면 콜

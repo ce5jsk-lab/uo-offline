@@ -1,8 +1,8 @@
-# shop_nodeal.txt — the player walks off.
+# shop_nodeal.txt — 유저가 그냥 가버릴 때.
 
-suit urself
-k
-ur loss
-later
-ill sell it to someone else
-np
+마음대로 해
+ㅇㅋ
+니 손해지
+나중에 봐
+다른 사람한테 팔지 뭐
+ㅇㅇ

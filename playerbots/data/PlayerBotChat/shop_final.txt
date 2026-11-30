@@ -1,7 +1,7 @@
-# shop_final.txt — the seller's last word to a player. {price}.
+# shop_final.txt — 판매자의 마지막 말. {price}.
 
-{price}. final
-{price} thats it
-last offer {price}
-{price} or im done haggling
-im done. {price}
+{price}. 더는 안 됨
+{price}가 끝
+마지막으로 {price}
+{price} 아니면 흥정 끝
+끝. {price}

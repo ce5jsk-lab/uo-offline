@@ -1,6 +1,6 @@
-{other}? i thought they went blue
-im not going out there then
-which way was {other} headed
-someone should call the guards
-thanks for the warning
-{place}. of course
+{other}? 파란색으로 돌아온 줄 알았는데
+그럼 나는 안 나간다
+{other} 어느 쪽으로 갔대
+누가 가드 좀 불러야지
+알려줘서 ㄳ
+{place}. 당연하지

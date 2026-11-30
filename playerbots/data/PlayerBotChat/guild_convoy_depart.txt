@@ -1,10 +1,10 @@
-# guild_convoy_depart.txt — the convoy leader setting out.
-# {dest} = destination name (lowercase).
+# guild_convoy_depart.txt — 길드 원정대장이 출발을 알린다.
+# {dest} = 목적지 이름(소문자).
 
-lets go, {dest} awaits
-on the road to {dest}, stay close
-off we go — {dest}
-keep together, its a walk to {dest}
-all here? ok moving out
-guild trip to {dest} leaving now
-{dest}, follow me
+가자, {dest} 기다린다
+{dest}로 간다, 붙어 다녀
+출발, {dest}
+떨어지지 마, {dest}까지 좀 걷는다
+다 모였나? 그럼 출발
+길드 {dest} 원정 지금 출발
+{dest}, 따라와

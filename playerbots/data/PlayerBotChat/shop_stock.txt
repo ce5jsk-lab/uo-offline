@@ -1,7 +1,7 @@
-# shop_stock.txt — player asks what's on offer. {item} {price}.
+# shop_stock.txt — 유저가 뭐 파는지 물을 때. {item} {price}.
 
 {item}, {price}
-got {item}. {price}
-just the {item}, {price}
-{item} for {price}
-{item}. {price} obo
+{item} 있음. {price}
+{item} 하나 있음, {price}
+{item} {price}에 드림
+{item}. {price}, 흥정 가능

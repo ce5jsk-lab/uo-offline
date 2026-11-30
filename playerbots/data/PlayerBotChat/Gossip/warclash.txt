@@ -1,5 +1,5 @@
-war bands clashed at {place} {when}
-order and chaos went at it at {place}
-proper shield battle at {place}. bodies everywhere
-the war came to {place} {when}
-{actor} was in that shield fight at {place}
+{place}에서 전쟁 부대끼리 붙었대 {when}
+{place}에서 오더랑 카오스 붙었대
+{place}에서 제대로 방패 전쟁 했대. 시체가 깔렸다던데
+전쟁이 {place}까지 왔대 {when}
+{actor}가 {place} 그 방패 싸움에 있었대

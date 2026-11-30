@@ -1,8 +1,8 @@
-# haggle_firm.txt — a stubborn seller. {price}.
+# haggle_firm.txt — 물러서지 않는 판매자. {price}.
 
-no lowballs. {price}
-{price}. take it or leave it
-im not desperate. {price}
-lol no. {price}
-{price} or nothing
-ill sit on it. {price}
+후려치기 사절. {price}
+{price}. 살 사람 사
+급한 거 아니야. {price}
+ㅋㅋ 안 됨. {price}
+{price} 아니면 없는 거
+안 팔리고 말지. {price}

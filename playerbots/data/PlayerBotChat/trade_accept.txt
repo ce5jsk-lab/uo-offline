@@ -1,10 +1,10 @@
-# trade_accept.txt — the buyer bites.
+# trade_accept.txt — 구매자가 응할 때.
 
-ill take it
-deal
-sold, gimme
-ok fine
-thats fair
-done
-you got a deal
-alright alright
+살게
+콜
+팔아, 줘
+ㅇㅋ 좋아
+그 값이면 되지
+됐다
+콜, 거래 성사
+그래그래

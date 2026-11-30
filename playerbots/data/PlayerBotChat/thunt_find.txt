@@ -1,5 +1,5 @@
-# thunt_find.txt — prying the chest open after the fight.
-GOLD! actual gold!!
-worth every scratch
-the maps was real! IT WAS REAL
-ha! drinks on me tonight
+# thunt_find.txt — 싸움 끝에 상자를 열 때.
+골드! 진짜 골드!!
+맞은 값은 확실히 했다
+지도가 진짜였어! 진짜였다고
+ㅋ! 오늘 술은 내가 쏜다

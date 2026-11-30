@@ -15,6 +15,12 @@ Newest first.
 
 - **Bots hold a conversation.** A name, a question, or something said right in a bot's face can now go to a local language model instead of the canned shrug: install [Ollama](https://ollama.com), pull `gemma4:12b`, and talk. Trading, haggling, `WTS`/`WTB`, shops, parties and every other command are still matched first, bots still never answer bots, and with Ollama off it falls back to the old lines without a hitch. `[OllamaChat` shows what it is doing; see [docs/OLLAMA-CHAT.md](docs/OLLAMA-CHAT.md).
 
+- **Guildmates are a different kind of friend.** A bot in your guild answers from further away, sooner, and remembers 15 exchanges instead of 4 — the people you actually hunt with.
+
+- **The guild has an elder.** Ask a question in guild chat and exactly one bot answers — the same one every time (a bot named Jerry/제리, else the most senior mage) — from a T2A note kept in `Distribution/Data/OllamaChat/t2a-guide.txt`: skill routes, the ten dungeons, the era's rules, how the Lost Lands are reached. Edit the note, reload, and the elder knows what you wrote. `[SpawnBot mage grandmaster Jerry` names a bot, so the elder can be Jerry.
+
+- **Bots understand Korean too.** Every branch that reads English reads Korean now: `안녕하세요` gets a hello back, `여기서 뭐해` goes to the model, `파티 하실분` recruits, `할버드 얼마예요` gets a price, `안 살래요` walks away and `콜` closes the deal. Korean welds its particles to the word, so the matching happens inside the word instead of at a space, and the item names a Korean client types (`할버드`, `붕대`) resolve to the shop's English ones. `Distribution/Data/PlayerBotChat/*.txt` is untouched — the lines are still yours to write. See [docs/KOREAN.md](docs/KOREAN.md).
+
 - **House spots fill once.** A spot used to get more houses on every restart if it had room. It fills the first time the server sees it now, and restarts leave it alone.
 - **No more disconnects near house spots.** Playing as admin, you could get dropped a few seconds after logging in. The house search moved a hidden test creature over every tile it tried, staff can see hidden creatures, and the flood of updates filled the connection. It no longer moves it around.
 - **Bot houses decay.** Bot houses fall after five days without a visit, like any T2A house. Their owners come home now and then to refresh them, and one who has stayed away too long logs in and goes. A few houses are never lived in and fall on their own.

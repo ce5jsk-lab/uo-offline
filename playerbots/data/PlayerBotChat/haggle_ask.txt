@@ -1,10 +1,10 @@
-# haggle_ask.txt — a bot buyer opens with the goods it heard about. {item}.
+# haggle_ask.txt — 봇 구매자가 소문으로 들은 물건으로 말을 연다. {item}.
 
-how much for the {item}
-how much {item}
-hm for the {item}
-whats the {item} going for
-still got that {item}?
-price on the {item}?
-u still selling the {item}
-how much u want for {item}
+{item} 얼마임
+{item} 얼마에 팜
+{item} 함 해봐
+{item} 지금 시세 어때
+{item} 아직 있음?
+{item} 가격 얼마?
+{item} 아직 팔아?
+{item} 얼마 받고 팔 건데

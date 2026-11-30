@@ -1,26 +1,26 @@
-# traveling.txt — lines bots say while wandering/traveling.
-# Used by Wander behavior. Should feel like someone "going somewhere."
+# traveling.txt — 돌아다닐 때 봇이 하는 말. Wander 행동이 쓴다.
+# 어디론가 "가고 있는" 사람처럼 들려야 한다.
 
-i should head to britain
-i need to get to the bank
-where's the nearest moongate?
-how far to vesper?
-any pks on the road?
-this road is dangerous after dark
-hope my horse stays put
-i should hurry
-need to make it back before dark
-i hate walking
-my legs are sore
-i wish i had more reagents
-need to grab some bandages
-should i recall or walk?
-heard there were thieves on this road
-keep your eyes open
-trinsic is a long walk from here
-yew is just up ahead
-not much further
-this would be faster with a horse
-anyone got a spare recall scroll
-im late
-long walk. shouldve saved for magery
+브리튼 가야겠다
+은행 좀 들러야지
+제일 가까운 문게이트 어디야
+베스퍼까지 얼마나 걸려
+길에 피케 있어?
+이 길은 어두워지면 위험해
+말이 얌전히 있어야 할 텐데
+서둘러야겠다
+어두워지기 전에 들어가야 해
+걷기 진짜 싫어
+다리 아프다
+레지 좀 더 있었으면
+붕대 좀 챙겨야지
+리콜 할까, 걸을까
+이 길에 도둑 있다는 얘기 들었어
+눈 똑바로 떠
+여기서 트린식까지 멀어
+Yew는 바로 앞이야
+얼마 안 남았어
+말 있으면 훨씬 빠를 텐데
+리콜 스크롤 남는 사람?
+늦었어
+오래 걷네. 마법 올릴 걸 그랬어

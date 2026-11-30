@@ -1,11 +1,11 @@
-# buy_answered.txt — answering someone who says they have the thing you shouted WTB for. {item}.
+# buy_answered.txt — 내가 WTB로 외친 물건을 "있다"고 한 사람에게 대답. {item}.
 
-yeah im buying, 1 sec
-still want it, hang on
-oh nice, coming over
-yeah i want it
-i do, gimme a sec
-still looking for one yea
-sweet, hold on
-yeah lemme see it
-im buying, coming
+ㅇㅇ 삽니다, 잠시만
+아직 삼, 금방 갈게
+오 좋네요, 갈게요
+ㅇㅇ 살게요
+삼, 잠깐만
+네 아직 구하는 중이에요
+오케이 잠시만
+ㅇㅇ 한번 보여줘요
+살게요, 지금 감

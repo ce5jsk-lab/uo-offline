@@ -141,6 +141,12 @@ namespace Server.CustomBots
             // and finally the player's call.
             Timer.DelayCall(TimeSpan.FromSeconds(14), () => Speak(rig, guild, recruits, "hey guys", "hello"));
             Timer.DelayCall(TimeSpan.FromSeconds(22), () => Speak(rig, guild, recruits, "what is everyone doing", "status ask"));
+
+            // A T2A question for the guild's elder. With Ollama running, one
+            // bot answers from Data/OllamaChat/t2a-guide.txt; with it off,
+            // nothing happens — which is also what the test expects.
+            Timer.DelayCall(TimeSpan.FromSeconds(30), () =>
+                Speak(rig, guild, recruits, "테이밍 어디서 올려?", "T2A question for the elder"));
             Timer.DelayCall(TimeSpan.FromSeconds(40), () => BotCall(rig, guild, recruits, 6));
             int playerCallAt = Math.Max(60, lingerSeconds - 100);
             Timer.DelayCall(TimeSpan.FromSeconds(playerCallAt - 8), () => FreeCrew(recruits));

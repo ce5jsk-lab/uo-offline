@@ -1,40 +1,40 @@
-# combat_actions.txt — Mid-combat banter for Adventurer-archetype bots.
-# Short, urgent, period-appropriate. Mix of brags, panic, target calls.
-# Lines starting with # are comments. Blank lines ignored.
-# Engagement / target calls
-# Combat status / brags
-# Panic / low HP
-# Generic combat noise
-# Loot / aftermath (occasionally said when no current target)
-# Adventurer life
+# combat_actions.txt — 모험가 계열 봇의 전투 중 잡담.
+# 짧고 급하고 그 시대답게. 허세, 패닉, 타겟 콜이 섞여 있다.
+# '#'으로 시작하는 줄은 주석. 빈 줄은 무시.
+# 교전 / 타겟 콜
+# 전투 상황 / 허세
+# 패닉 / 피 없음
+# 그냥 전투 소리
+# 룻 / 뒷정리 (타겟이 없을 때 가끔)
+# 모험가의 삶
 
-take that
-got him
-almost down
-one more hit
-hah
-i need a heal
-healer
-bandages
-help
-running low
-where's a healer
-gonna die
-oh no
-nice swing
-missed
-that's loot for me
-nice drop
-got coin
-where's the next one
-keep going
-on to the next
-gold in these dungeons
-killed a dozen today
-this is the life
-i live for this
-better than working a forge
-omw
-wheres the next spawn
-heal plz
-low on bandages
+맞아라
+잡았다
+거의 다 왔어
+한 대만 더
+하!
+힐 좀
+힐러!
+붕대!
+도와줘
+피 없어
+힐러 어디야
+죽겠다
+아 진짜
+방금 그거 좋았음
+빗나감
+이건 내 템
+오 좋은 템
+골드 나옴
+다음 몹 어디
+계속 가자
+다음으로
+이 던전 골드 잘 나오네
+오늘 열댓 마리 잡았네
+이 맛에 한다
+이거 하려고 사는 거지
+대장간에서 일하는 것보단 낫지
+가는 중
+다음 젠 어디야
+힐 좀 ㅠㅠ
+붕대 떨어져감

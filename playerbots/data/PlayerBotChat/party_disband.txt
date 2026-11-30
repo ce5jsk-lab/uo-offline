@@ -1,16 +1,16 @@
-# party_disband.txt — the hunt is over, everyone says goodbye.
+# party_disband.txt — 사냥 끝, 다들 인사한다.
 
-good hunt
-gg all
-good run
-thanks for the group
-nice hunting with you
-that was fun
-decent loot
-im off, cya
-later all
-til next time
-we should do that again
-good group
-im broke, lost a regbag in there
-next time we go deeper
+좋은 사냥이었다
+ㅅㄱ 다들
+좋은 판이었어
+파티 ㄳ
+같이 해서 재밌었어
+재밌었네
+룻도 나쁘지 않았고
+난 이만, ㅂㅂ
+나중에 봐
+다음에 또 하자
+좋은 파티였음
+좋은 팀이었어
+ㄳㄳ
+다음엔 더 깊이 들어가자

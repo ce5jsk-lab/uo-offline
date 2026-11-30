@@ -1,12 +1,12 @@
-# craft_masterwork.txt — a GM crafter announcing an exceptional piece
-# (fires on the real maker's-mark moment).
+# craft_masterwork.txt — GM 장인이 명작을 뽑았을 때
+# (실제 제작자의 표가 찍히는 순간에 발동).
 
-now THATS a blade
-finest work ive done all week
-look at this. LOOK at it
-this ones got my mark on it
-years of practice, right here
-perfect. absolutely perfect
-another exceptional
-guild should see this
-someone will pay good for this
+이게 칼이지
+이번 주에 만든 것 중엔 최고
+이거 봐. 봐봐
+이건 내 표 찍혔음
+몇 년 한 게 여기 다 있네
+완벽해. 완벽하다니까
+또 명작 하나
+길드에 자랑해야겠다
+이건 값 잘 받을 듯

@@ -1,10 +1,10 @@
-# tame_attempt.txt — the classic client taming spam. {pet} = creature name (includes article).
-# Lines starting with # are comments. Blank lines ignored.
-I've always wanted an animal like you
-Will you be my friend?
-Here, boy
-Good creature
-I won't hurt you
-You look hungry. here
-easy... eaaasy...
-come pet come pet come pet
+# tame_attempt.txt — 원조 클라이언트 테이밍 연타. {pet} = 생물 이름(관사 포함).
+# '#'으로 시작하는 줄은 주석. 빈 줄은 무시.
+너 같은 짐승 하나 항상 갖고 싶었어
+나랑 친구 할래?
+이리 와, 이리 와
+착하지
+안 다치게 할게
+배고픈가 보네. 여기
+진정해... 진정하라고...
+와 착하지 와 착하지 와 착하지

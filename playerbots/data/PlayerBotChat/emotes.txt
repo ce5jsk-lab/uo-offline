@@ -1,9 +1,9 @@
-# emotes.txt — wordless social layer. Lines in *asterisks* render as
-# real Emotes. Occasionally steals an ambient chat slot for any bot.
-# The stray "asdf" style lines are deliberate — imperfection reads human.
+# emotes.txt — 말 없는 감정 표현 층. *별표*로 감싼 줄은 실제 Emote로
+# 나간다. 가끔 어떤 봇이든 잡담 자리를 하나 훔쳐 간다.
+# "asdf" 같은 헛줄은 일부러 넣은 거다. 사람 냄새는 거기서 난다.
 
 asdf
 test
-oops wrong window
+아 창 잘못 눌렀네
 qwe
 ..

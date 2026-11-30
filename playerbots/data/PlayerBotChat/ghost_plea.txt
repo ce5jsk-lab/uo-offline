@@ -1,16 +1,16 @@
-# ghost_plea.txt — a ghost that has spotted someone who could actually
-# raise it, floating over to ask. Garbled to OoOoOo for the living, same
-# as ghost.txt, so half of these are pre-garbled.
+# ghost_plea.txt — 살릴 수 있는 사람을 발견한 유령이 떠가며 부탁하는 말.
+# ghost.txt처럼 살아 있는 사람에겐 OoOoOo로 망가져 보이므로 절반은
+# 미리 망가뜨린 것.
 
-res plz
-res?
-can u res
+리스 좀
+리스?
+리스 해줄 수 있어
 OoOoOo
 oOoOoOo
-res me plz
-hey can u res
-need a res
-r u a mage
-plz
-help plz
-ooOOoo res
+리스 좀 해줘
+저기 리스 좀
+리스 필요해
+너 마법사야
+제발
+도와줘 제발
+ooOOoo 리스

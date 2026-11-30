@@ -1,16 +1,16 @@
-# craft_talk.txt — any-trade crafter lines (shared pool). The per-trade
-# patter lives in smith_talk / tailor_talk / carpenter_talk; keep this
-# file generic so nothing here reads wrong at any station.
+# craft_talk.txt — 직업 공용 장인 대사. 직업별 멘트는
+# smith_talk / tailor_talk / carpenter_talk에 있고, 이 파일은 어느
+# 작업대에서 해도 어색하지 않은 말만 담는다.
 
-honest work, honest prices
-quality takes time
-been at this craft for years
-this one came out nicely
-back to work
-orders piling up
-long day at the bench
-hands are killing me
-customers all morning, no break
-almost got the knack of this
-slow day. anyone buying
-gm work doesnt come cheap
+정직하게 만들고 정직하게 받음
+좋은 건 시간이 걸리지
+이 일 한 지 몇 년 됐어
+이번 건 잘 나왔네
+다시 작업하러
+주문 밀린다
+작업대에서 하루 종일
+손목 죽겠네
+아침부터 손님만, 쉴 새가 없네
+이제 감 좀 잡히네
+오늘 조용하네. 사는 사람 없나
+GM 제품이 싼 게 아님

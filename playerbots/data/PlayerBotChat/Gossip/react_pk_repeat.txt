@@ -1,5 +1,5 @@
-{other}? hes been at it all week
-someone needs to sort {other} out
-if you see {other} just recall
-i saw {other} yesterday. shouldve said something
-how is nobody dealing with {other}
+{other}? 이번 주 내내 그러고 다닌다던데
+누가 {other} 좀 정리해야 되는데
+{other} 보이면 그냥 리콜해
+어제 {other} 봤는데. 말이라도 할걸
+왜 아무도 {other}를 못 잡아

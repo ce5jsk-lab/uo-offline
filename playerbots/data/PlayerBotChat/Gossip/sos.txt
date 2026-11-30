@@ -1,4 +1,4 @@
-{actor} fished up a message in a bottle {when}
-{actor} pulled a sealed bottle out of the sea. map inside
-heard {actor} sold a treasure map right off the pier
-a bottle with a chart in it. {actor} swears its real
+{actor}가 병 속 쪽지 낚았대 {when}
+{actor}가 바다에서 봉인된 병 건졌대. 안에 지도래
+{actor}가 부두에서 보물지도 팔았다더라
+병 안에 지도가 있대. {actor}는 진짜라고 맹세함

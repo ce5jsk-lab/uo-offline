@@ -1,4 +1,4 @@
-beat {other} in a duel {when}
-{other} wanted a duel. i obliged
-dueled {other} {when}. wasnt close
-{other} still owes me from our duel
+{other}랑 결투해서 이겼음 {when}
+{other}가 결투하재서 해줬어
+{other}랑 결투했음 {when}. 접전도 아니었어
+{other} 아직 결투에서 나한테 진 거 있음

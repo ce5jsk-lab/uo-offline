@@ -1,16 +1,16 @@
-# dungeon_whispers.txt — crawler ambient chatter, in the dark.
+# dungeon_whispers.txt — 어두운 던전 안 던전꾼들의 잡담.
 
-did you hear that
-stay close
-this level's cleared. mostly
-i hate this place
-whats that smell
-we shouldnt be this deep
-something's following us
-almost stepped in that
-i had looting rights on that
-my regs are getting low
-which way was out again
-shhh
-something ahead
-torch is almost out
+방금 소리 들었어?
+붙어 다녀
+이 층은 다 정리했어. 거의
+여기 진짜 싫어
+이 냄새 뭐야
+이렇게 깊이 들어올 데 아닌데
+뭔가 따라오고 있어
+하마터면 밟을 뻔했네
+그거 룻 권리 내 거였는데
+레지 떨어져감
+나가는 길 어느 쪽이었지
+쉿
+앞에 뭐 있어
+횃불 거의 꺼져감

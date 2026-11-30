@@ -1,4 +1,4 @@
-took a crew through {other}. good haul
-led a party to {other} {when}. we all made it back. mostly
-back from {other} with the group. worth it
-{other} run {when} with a full party. shouldve come
+{other} 파티 끌고 다녀왔음. 룻 좋았어
+{other} 파티 이끌고 갔음 {when}. 다들 돌아왔어. 거의
+{other} 파티하고 돌아왔어. 갈 만했음
+{other} 한 판, 파티 꽉 채워서 {when}. 올 걸 그랬지

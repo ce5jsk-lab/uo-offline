@@ -1,12 +1,12 @@
-# respond_name.txt — someone said this bot's name.
+# respond_name.txt — 누가 이 봇의 이름을 불렀을 때.
 
-yeah?
-sup
-thats me
+응?
+뭐
+나야
 ?
-who wants to know
-what
-yea
-im here
-that depends whos asking
-u need something?
+누구세요
+뭔데
+응
+여기 있어
+누구냐에 따라 다르지
+볼일 있어?

@@ -1,10 +1,10 @@
-# warband_recruit.txt — a faction fighter mustering a patrol squad.
-# {dest} = patrol target name (lowercase).
+# warband_recruit.txt — 순찰대를 소집하는 진영 전사.
+# {dest} = 순찰 목표 이름(소문자).
 
-patrol to {dest} — shields with me
-squad for {dest}, fall in
-form up, we patrol {dest}
-going {dest}, whos coming
-patrol to {dest}, bring your shield
-faction sweep to {dest}, need bodies
-form up on me, {dest} patrol
+{dest} 순찰, 방패 든 놈 나와
+{dest} 나갈 분대, 모여
+집합, {dest} 순찰한다
+{dest} 간다, 오는 사람
+{dest} 순찰, 방패 챙겨
+{dest} 진영 훑는다, 사람 필요
+나한테 모여, {dest} 순찰

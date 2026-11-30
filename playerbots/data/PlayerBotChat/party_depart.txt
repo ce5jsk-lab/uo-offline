@@ -1,13 +1,13 @@
-# party_depart.txt — the party sets out. Spoken by the leader.
-# {dungeon} = target dungeon name (lowercase).
+# party_depart.txt — 파티가 출발한다. 파티장이 한다.
+# {dungeon} = 목표 던전 이름(소문자).
 
-ok lets go
-{dungeon} here we come
-follow me
-everyone ready? lets move
-ok thats enough, lets head out
-stay close
-lets roll
-onward to {dungeon}
-keep up
-move out
+자 가자
+{dungeon} 간다
+따라와
+다들 준비됐나? 출발
+됐다, 그럼 출발
+붙어 다녀
+출발
+{dungeon}로 간다
+떨어지지 마
+나가자

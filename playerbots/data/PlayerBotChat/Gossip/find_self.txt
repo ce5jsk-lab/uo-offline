@@ -1,5 +1,5 @@
-found {other} in {place}. not selling
-pulled {other} off a corpse in {place}. best drop ive had
-{other}. off a random corpse in {place}
-got {other} {when}. its staying in my pack
-finally a real drop in {place}. {other}
+{place}에서 {other} 찾았음. 안 팜
+{place} 시체에서 {other} 건졌음. 내 최고 룻
+{other}. {place}에서 아무 시체나 뒤지다 나왔어
+{other} 먹었음 {when}. 내 가방에 계속 있을 거야
+드디어 {place}에서 제대로 나온 거. {other}

@@ -1,7 +1,7 @@
-# sos_buy.txt — a dockside adventurer takes the map.
+# sos_buy.txt — 부두에서 지도를 사가는 모험가.
 
-give it here, i need the coin
-sold. this is my lucky day
-deal. if its fake im coming back
-hand it over, ive got a shovel
-ill take that map
+이리 줘, 돈 필요하니까
+팔았어. 오늘 운 좋은 날이네
+콜. 짝퉁이면 다시 올게
+이리 줘, 삽은 있으니까
+그 지도 살게

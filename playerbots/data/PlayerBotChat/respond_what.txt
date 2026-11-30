@@ -1,11 +1,10 @@
-# respond_what.txt — player said something unparseable right in the
-# bot's face.
+# respond_what.txt — 봇 앞에서 뭐라고 했는데 못 알아들었을 때.
 
-what
-hm?
+뭐?
+응?
 ?
-huh
-wat
-lol what
-u talking to me?
-speak up
+어?
+뭐라구
+ㅋ 뭐야
+나한테 말한 거야?
+크게 말해봐

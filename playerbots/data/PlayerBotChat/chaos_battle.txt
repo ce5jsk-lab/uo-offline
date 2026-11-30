@@ -1,12 +1,12 @@
-# chaos_battle.txt — Chaos battle cries on sighting an Order shield.
+# chaos_battle.txt — 오더 방패를 보고 지르는 카오스 쪽 함성.
 
-order lapdog!
-ANARCHY
-down with the crown
-another tin soldier
-guards cant save you
-CHAOS!!
-i eat order knights for breakfast
-chaos wins again
-ur shield is mine
-order is trash
+오더 앞잡이 새끼!
+무정부!!
+왕정 따위 집어치워
+또 양철 병정 하나
+가드도 너 못 살린다
+카오스!!
+오더 기사는 아침밥으로 먹는다
+카오스 또 이겼다
+네 방패 내 거임
+오더는 쓰레기

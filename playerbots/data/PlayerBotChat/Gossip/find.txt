@@ -1,5 +1,5 @@
-{actor} pulled {other} off a corpse in {place}
-{actor} found {other} in {place}. lucky
-{actor} got {other} {when}. wont shut up about it
-they say {actor} looted {other} in {place}
-{actor} found {other}. i farm that place for weeks and get nothing
+{actor}가 {place} 시체에서 {other} 건졌대
+{actor}가 {place}에서 {other} 찾았대. 운 좋네
+{actor}가 {other} 먹었대 {when}. 자랑질이 끝이 없어
+{actor}가 {place}에서 {other} 털었다더라
+{actor}가 {other} 찾았대. 나는 몇 주째 거기서 파밍해도 나오는 게 없는데

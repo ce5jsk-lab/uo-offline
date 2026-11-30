@@ -246,15 +246,22 @@ namespace Server.CustomBots
                 return false;
             }
 
-            if (MatchesAny(lower, StrongHave))
+            if (MatchesAny(lower, StrongHave) || BotKorean.Says(lower, KoreanStrongHave))
             {
                 return true;
             }
 
             // Mentions matches on letter boundaries, so it never had the
-            // punctuation hole the phrase matcher did.
-            return BotAppraisal.Mentions(BotAppraisal.ExpandSlang(lower), noun) &&
-                   MatchesAny(lower, WeakHave);
+            // punctuation hole the phrase matcher did. A Korean "있어" is
+            // the vague half ("(there) is"), so it only counts with the
+            // goods named in the same breath — which the alias table makes
+            // possible in Korean too ("할버드 있어요").
+            if (!BotAppraisal.Mentions(BotAppraisal.ExpandSlang(lower), noun))
+            {
+                return false;
+            }
+
+            return MatchesAny(lower, WeakHave) || BotKorean.Says(lower, KoreanWeakHave);
         }
 
         // Unambiguous: nobody says these to someone they are not selling to.
@@ -273,6 +280,21 @@ namespace Server.CustomBots
         {
             "i have", "ive got", "i've got", "i got", "yeah", "ya", "yep",
             "yes", "sure", "here", "selling", "wts", "for sale", "want",
+        };
+
+        // Korean, same split. "하나 있어요" and "가지고 있어요" cannot mean
+        // anything but "I have it"; a bare "있어" can, so it waits for the
+        // goods to be named.
+        private static readonly string[] KoreanStrongHave =
+        {
+            "하나있", "한개있", "가지고있", "제가있", "저한테있", "팔수있",
+            "팔게", "팔께", "드릴게", "드릴수있", "있습니다", "있슴다", "여분있",
+            "몇개있", "두개있", "세개있",
+        };
+
+        private static readonly string[] KoreanWeakHave =
+        {
+            "있어", "있음", "있어요", "있는데", "있고", "네", "응", "예",
         };
 
         // -----------------------------------------------------------------

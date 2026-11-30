@@ -1,22 +1,22 @@
-# session_hello.txt — a bot just "logged in" and greets the room.
-# Spoken a few seconds after spawn, only if a player is nearby.
+# session_hello.txt — 봇이 방금 "접속"하고 주변에 인사. 스폰되고 몇 초
+# 뒤에, 근처에 유저가 있을 때만 한다.
 
-hey all
-hey everyone
-hello all
-im back
-back
-just got on
-finally on
-whats up
-anyone on?
-whos on tonight
-evening all
-hail all
-yo
-hey hey
-made it on, server was full
-lag isnt bad tonight
-good to be back
-miss anything?
-what did i miss
+다들 안녕
+안녕하세요 여러분
+안녕 다들
+나 왔다
+왔다
+방금 접속
+드디어 들어왔네
+뭐 해
+접속한 사람?
+오늘 밤 누구 있어
+좋은 저녁
+반갑습니다 다들
+ㅎㅇ
+안녕 안녕
+서버 꽉 차서 이제 들어옴
+오늘 렉은 괜찮네
+돌아오니 좋다
+뭐 놓친 거 있어?
+뭐 놓쳤어

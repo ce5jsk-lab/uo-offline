@@ -1,12 +1,12 @@
-# res_offer.txt — what a bot says as it raises somebody.
+# res_offer.txt — 누굴 살리면서 하는 말.
 
-hold still
-one sec
-got u
-an corp
-np
-gimme a sec
-ill get u up
-hang on
-stay there
-k
+가만히 있어
+잠깐만
+잡아줄게
+안콥
+별거 아니야
+잠시만
+일으켜줄게
+잠깐
+거기 있어
+ㅇㅋ

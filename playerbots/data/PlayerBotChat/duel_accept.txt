@@ -1,10 +1,10 @@
-# duel_accept.txt — accepting the challenge.
+# duel_accept.txt — 결투 신청을 받아주는 쪽.
 
-youre on
-gladly
-this wont take long
-your funeral
-after you
-lets dance
-been waiting for this
-fine. no whining after
+해보자
+좋지
+오래 안 걸릴 거야
+장례식은 네가 알아서
+먼저 쳐
+붙어보자
+기다렸다
+좋아. 지고 나서 징징대기 없기

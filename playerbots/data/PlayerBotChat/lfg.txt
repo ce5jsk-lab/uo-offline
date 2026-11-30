@@ -1,31 +1,31 @@
-# lfg.txt — Looking For Group / activity recruitment.
+# lfg.txt — 파티 구함 / 같이 할 사람 모집.
 
-LF group orc fort
-LF group deceit
-LFG destard
-LF tamer for dragons
-need a mage for shame
-LF healer
-LF tank
-anyone hunting?
-anyone want to hunt orcs?
-LF group for liches
-need help with reapers
-LF group for paragons
-need help killing a dragon
-LF mage for spells
-anyone want to do champ?
-LF treasure hunters
-need a lockpicker
-LF group felucca
-anyone for pk hunting?
-need bounty hunters
-LF group covetous
-LF group shame
-LF group despise
-need a bard
-LF group hythloth
-anyone going to wrong?
-LF group ice dungeon
-need 2 more for hunting
-party at brit bank
+오크 요새 파티 구함
+디시트 파티 구함
+데스타드 파티 구함
+드래곤 잡을 테이머 구함
+쉐임 갈 마법사 구함
+힐러 구함
+탱커 구함
+사냥 가는 사람?
+오크 사냥 갈 사람?
+리치 잡을 파티 구함
+리퍼 잡을 사람 도움 필요
+파라곤 잡을 파티 구함
+드래곤 잡을 사람 도움 필요
+스킬 올릴 마법사 구함
+챔프 할 사람?
+보물찾는 사람 구함
+자물쇠 따는 사람 필요
+펠루카 파티 구함
+피케이 사냥 갈 사람?
+현상금 사냥꾼 필요
+코베투스 파티 구함
+쉐임 파티 구함
+디스파이즈 파티 구함
+바드 구함
+히슬로스 파티 구함
+론 갈 사람?
+아이스 던전 파티 구함
+사냥 인원 두 명 더 필요
+브리튼 은행에 파티 모임

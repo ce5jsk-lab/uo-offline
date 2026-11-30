@@ -1,15 +1,15 @@
-# craft_night.txt — a crafter's late-night lines (21:00–05:00). Replaces
-# the generic night_talk pool for crafter bots: their 2am is about the
-# SHOP, never "one more dungeon run".
+# craft_night.txt — 장인의 야간 대사(21:00–05:00). 장인 봇은 밤이면
+# 범용 night_talk 대신 이걸 쓴다. 장인의 새벽 두 시는 가게 이야기지
+# "한 판 더 던전"이 아니다.
 
-one more order then i close up
-shops closed soon
-should bank the till and sleep
-arms ache. nearly done
-last batch of the night
-cant leave work half finished
-early orders tomorrow, should sleep
-still behind on orders
-whos buying at this hour
-late shift again
-just finishing this piece then bed
+이것만 마저 하고 문 닫음
+곧 가게 닫아
+돈이나 넣고 자러 가야지
+팔 아파. 거의 다 했어
+오늘 밤 마지막 작업
+하다 만 거 놔두고 못 나감
+내일 아침 주문 있는데 자야지
+주문 아직 밀렸음
+이 시간에 뭐 사는 사람 있나
+또 야간 조
+이거 마저 만들고 잘래

@@ -1623,12 +1623,16 @@ namespace Server.CustomBots
             {
                 return;
             }
+            // The lines are Korean (Data/PlayerBotChat), so the words this
+            // method puts in the slot when the party knows no dungeon are
+            // Korean too — "the dungeon" was the last English phrase left in
+            // a spoken sentence.
             var dungeon = party.Target?.Dungeon;
             if (string.IsNullOrEmpty(dungeon))
             {
-                dungeon = "the dungeon";
+                dungeon = "던전";
             }
-            var dest = party.Target?.Name ?? "the road";
+            var dest = party.Target?.Name ?? "길";
             bot.Say(line
                 .Replace("{dungeon}", dungeon.ToLowerInvariant(), StringComparison.Ordinal)
                 .Replace("{dest}", dest.ToLowerInvariant(), StringComparison.Ordinal));

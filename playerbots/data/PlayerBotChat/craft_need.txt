@@ -1,11 +1,11 @@
-# craft_need.txt — a crafter out of materials, asking around. {mat} is
-# filled with the trade's material ("iron ingots", "cloth", "boards").
+# craft_need.txt — 재료가 떨어졌다고 떠드는 장인. {mat}은 그 직업의
+# 재료("iron ingots", "cloth", "boards" 따위)로 채워진다.
 
-wtb {mat}, paying well
-anyone selling {mat}
-out of {mat}, cant work
-need {mat} bad, good price paid
-wtb {mat}, meet me at the shop
-completely dry on {mat}
-{mat}. anyone. please
-shop wont run without {mat}
+WTB {mat}, 값 잘 줌
+{mat} 파는 사람?
+{mat} 없어서 작업 못 함
+{mat} 급하게 필요, 값 잘 줌
+WTB {mat}, 가게로 와줘
+{mat} 완전 바닥
+{mat}... 아무나 제발
+{mat} 없으면 가게 못 굴림

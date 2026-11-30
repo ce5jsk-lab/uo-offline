@@ -210,7 +210,13 @@ namespace Server.CustomBots
                 }
             }
 
-            return lower;
+            // Korean names the goods in its own words, and a Korean client
+            // never types "hally" for a halberd. BotKorean keeps that table
+            // (it is plain string work, and keeping it there lets it be
+            // tested without the shard) and hands back the English nouns the
+            // price table is written in, so every rule below that looks for
+            // a noun works on a Korean shout unchanged.
+            return lower + BotKorean.ItemAliases(lower);
         }
 
         // Punctuation between words hides a phrase from the matchers: the

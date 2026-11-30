@@ -1,21 +1,21 @@
-# smith_talk.txt — a blacksmith working the forge. T2A era, player-typed.
-# Smith lines ONLY — no tailor/carpenter/scribe patter here.
+# smith_talk.txt — 화로 앞 대장장이. T2A 시절, 유저가 직접 치던 말투.
+# 대장장이 대사만. 재단사/목수/서기 이야기는 넣지 않는다.
 
-anyone need armor repaired
-gm smith here, fair prices
-full plate suits made to order
-wts gm weapons, all types
-wtb iron ingots, paying well
-repairs while you wait
-wts gm platemail
-plate gorgets cheap, made too many
-katanas and hallys, gm made
-bring me your dinged up armor
-forge is hot, orders going fast
-need ore, any miners about
-this hally came out nice
-tempers holding today
-best smith this side of britain
-armor wont repair itself, come by
-wts exceptional plate, my mark on it
-out of the way, hot metal
+갑옷 수리할 사람
+GM 대장장이 여기 있음, 값 정직함
+풀 플레이트 주문제작 함
+WTS GM 무기, 종류 다 있음
+WTB 철괴, 값 잘 줌
+기다리면 수리해줌
+WTS GM 플레이트메일
+플레이트 고르게 싸게 팜, 너무 많이 만들었음
+카타나, 할리 GM제 있음
+찌그러진 갑옷 가져와
+화로 뜨거움, 주문 빨리 나감
+광석 필요, 광부 있냐
+이 할리 잘 나왔네
+오늘 템퍼 잘 먹었어
+브리튼 이쪽 최고 대장장이
+갑옷이 알아서 수리되진 않는다, 와라
+WTS 명품 플레이트, 내 표 있음
+비켜, 쇠 뜨거워

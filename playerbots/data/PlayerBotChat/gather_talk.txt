@@ -1,14 +1,14 @@
-# gather_talk.txt — a lumberjack/miner working a wilderness spot.
+# gather_talk.txt — 야외에서 일하는 벌목꾼 / 광부.
 
-good haul today
-this vein's almost dry
-almost got a full load
-back's killing me
-quiet out here
-heard wolves earlier
-best ore's always deepest
-one more load then town
-honest work
-you dont get rich doing this
-beats sitting at a bank all day
-nearly done here
+오늘 잘 캤다
+이 광맥 거의 말랐어
+한 짐 거의 다 찼어
+허리 죽겠네
+여기 조용하네
+아까 늑대 소리 들었어
+제일 좋은 광석은 항상 제일 깊은 데 있지
+한 번 더 캐고 마을 가야지
+정직한 노동이지
+이거 해서 부자 되진 않아
+은행에 하루 종일 앉아 있는 것보단 낫지
+여기 거의 끝났다

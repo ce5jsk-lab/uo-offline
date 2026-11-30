@@ -1,4 +1,4 @@
-{actor} took a guild crew to {other} {when}
-saw {actor}'s guild walking to {other} together
-whole guild on the road to {other}
-{actor} and the guildmates headed for {other}
+{actor} 길드 끌고 {other} 갔대 {when}
+{actor}네 길드 다 같이 {other} 쪽으로 걸어가던데
+길드 하나가 다 {other}로 가더라
+{actor}랑 길드원들 {other}로 떠났어

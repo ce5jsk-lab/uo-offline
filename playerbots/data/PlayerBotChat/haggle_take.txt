@@ -1,8 +1,8 @@
-# haggle_take.txt — the buyer takes it. {price}.
+# haggle_take.txt — 구매자가 받아들인다. {price}.
 
-ill take it
-deal
-k done
-sold, gimme
-ok
-ill take it at {price}
+살게
+콜
+ㅇㅋ 됐다
+팔아, 줘
+ㅇㅇ
+{price}에 살게

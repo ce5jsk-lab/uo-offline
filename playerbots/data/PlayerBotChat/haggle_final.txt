@@ -1,7 +1,7 @@
-# haggle_final.txt — the seller's last word. {price}.
+# haggle_final.txt — 판매자의 마지막 말. {price}.
 
-{price}. final
-{price} thats it
-final offer {price}
-{price} or im done
-last time. {price}
+{price}. 더는 안 됨
+{price}가 끝
+마지막으로 {price}
+{price} 아니면 관둬
+마지막이다. {price}

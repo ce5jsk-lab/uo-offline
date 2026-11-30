@@ -1,8 +1,8 @@
-# shop_insult.txt — a player lowballs badly.
+# shop_insult.txt — 유저가 말도 안 되는 값을 부를 때.
 
-lol no
-are u serious
-lmao no
-not even close m8
-get outta here
-ok bye
+ㅋㅋ 안 됨
+진심이야?
+ㅋㅋㅋ 안 돼
+말도 안 되지
+나가
+잘 가

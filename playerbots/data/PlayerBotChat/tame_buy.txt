@@ -1,6 +1,6 @@
-# tame_buy.txt — a bystander buys the pet. {pet} = creature name.
-deal. come along then
-2k?? fine. FINE. take my gold
-always wanted one of these
-sold! ill call it fluffy
-my very own {pet}. what a day
+# tame_buy.txt — 지나가던 사람이 길든 펫을 살 때. {pet} = 생물 이름.
+콜. 이리 와
+2천?? 그래. 좋아. 돈 가져가
+이런 거 하나 항상 갖고 싶었어
+팔렸다! 이름은 복실이로 할래
+내 {pet} 생겼네. 좋은 날이야

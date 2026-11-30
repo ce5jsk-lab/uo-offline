@@ -1,10 +1,10 @@
-# gather_deliver.txt — the haul arrives in town.
+# gather_deliver.txt — 채집한 것 들고 마을에 도착했을 때.
 
-got a load for you
-fresh from the hills
-straight off the mountain
-full load, count it
-best quality, as always
-here's this week's haul
-that was heavy. never again
-same price as last time?
+실어 왔어
+산에서 막 내려옴
+물건 가득 채워왔음
+가득 찼어, 세어봐
+품질은 언제나 좋아
+이번 주 물량이야
+무거워 죽는 줄 알았네. 다신 안 함
+지난번이랑 같은 값 맞지?

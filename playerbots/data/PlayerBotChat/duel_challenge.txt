@@ -1,10 +1,10 @@
-# duel_challenge.txt — throwing down the gauntlet at the bank.
+# duel_challenge.txt — 은행 앞에서 결투를 걸 때.
 
-i challenge you!
-duel me. right now
-you and me, outside
-lets see what you got
-1v1 me
-care for a duel?
-ive heard youre good. prove it
-first to yield?
+한 판 뜨자!
+지금 바로 결투하자
+너랑 나랑, 밖에서
+실력 좀 보자
+1:1 뜨자
+결투 어때?
+너 잘한다고 들었는데. 증명해봐
+먼저 항복하는 쪽이 지는 거다?

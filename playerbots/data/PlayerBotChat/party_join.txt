@@ -1,16 +1,16 @@
-# party_join.txt — a bot answering an LFG broadcast.
+# party_join.txt — LFG 외침에 대답하는 봇.
 
-me
-im in
-ill come
-inv
-inv pls
-count me in
-sure why not
-me too
-ill tag along
-lets do it
-i need the gold
-been wanting to go there
-sec, let me bank first
-ok ready
+나
+낀다
+갈게
+초대
+초대 좀
+나도 끼워
+그래 뭐
+나도
+같이 갈게
+하자
+골드 필요하니까
+계속 가보고 싶었어
+잠깐, 은행 먼저
+ㅇㅋ 준비됐어

@@ -1,7 +1,7 @@
-# thunt_bought_setout.txt — treasure hunter setting out after buying a map. T2A era.
-decoded it already, x marks the spot
-off to dig this up, wish me luck
-this ones real, i can tell by the ink
-shovel, regs, map. lets go
-gonna dig this up before someone else does
-good map. worth every gp
+# thunt_bought_setout.txt — 지도를 사서 보물 찾으러 나서는 보물사냥꾼. T2A 시절.
+이미 해독했어, 여기 X 표시돼 있음
+이거 파러 간다, 잘 되라고 해줘
+이건 진짜야, 잉크 보면 알아
+삽, 레지, 지도. 간다
+누가 먼저 파가기 전에 가야지
+좋은 지도야. 돈 아깝지 않았어

@@ -1,8 +1,8 @@
-# {actor} killed monster {other}
-{actor} killed {other} at {place} {when}
-{actor} soloed {other} at {place}
-{actor} took {other} down at {place}
-{other} at {place}? {actor} handled it
-{actor} got {other} {when}. good drop too they said
-{actor} is farming {place}. got {other}
-saw {actor} drag {other} down in {place}
+# {actor}가 몹 {other}를 잡았다
+{actor}가 {place}에서 {other} 잡았대 {when}
+{actor}가 {place}에서 {other} 혼자 잡았대
+{actor}가 {place}에서 {other} 잡았어
+{place}에 {other} 있었대? {actor}가 처리했어
+{actor}가 {other} 잡았대 {when}. 룻도 좋았대
+{actor} {place} 파밍 중이래. {other} 잡았대
+{actor}가 {place}에서 {other} 끌고 가는 거 봤어
