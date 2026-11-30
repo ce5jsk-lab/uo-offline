@@ -1,0 +1,23 @@
+diff --git a/Projects/UOContent/Spells/Base/MagerySpell.cs b/Projects/UOContent/Spells/Base/MagerySpell.cs
+index 7157296..d9e6741 100644
+--- a/Projects/UOContent/Spells/Base/MagerySpell.cs
++++ b/Projects/UOContent/Spells/Base/MagerySpell.cs
+@@ -105,11 +105,13 @@ public override TimeSpan GetCastDelay()
+                 return TimeSpan.Zero;
+             }
+ 
+-            if (!Core.AOS)
+-            {
+-                return TimeSpan.FromSeconds(0.5 + 0.25 * (int)Circle);
+-            }
+-
++            // T2A used to stop at 0.5 + 0.25 * circle and never ask the caster
++            // how fast they cast, so the CastSpeed property did nothing here.
++            // Spell.GetCastDelay() is the same clock with the caster's Faster
++            // Casting taken off it, one 0.25s tick per point, down to the 0.25s
++            // floor. Its base is (3 + circle) * 0.25 - one tick above the T2A
++            // line - so a caster with no Faster Casting is a quarter second
++            // slower and Faster Casting 1 puts them back at the era's pace.
+             return base.GetCastDelay();
+         }
+     }

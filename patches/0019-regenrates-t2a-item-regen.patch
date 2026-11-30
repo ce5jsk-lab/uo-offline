@@ -1,0 +1,46 @@
+diff --git a/Projects/UOContent/Misc/RegenRates.cs b/Projects/UOContent/Misc/RegenRates.cs
+index 02ffc1e..b656ab9 100644
+--- a/Projects/UOContent/Misc/RegenRates.cs
++++ b/Projects/UOContent/Misc/RegenRates.cs
+@@ -18,11 +18,15 @@ public static void Configure()
+ 
+             Mobile.ManaRegenRateHandler = Mobile_ManaRegenRate;
+ 
+-            if (Core.AOS)
+-            {
+-                Mobile.StamRegenRateHandler = Mobile_StamRegenRate;
+-                Mobile.HitsRegenRateHandler = Mobile_HitsRegenRate;
+-            }
++            // The hit point and stamina handlers used to be AOS-only, because
++            // the properties they read (RegenHits, RegenStam) are AOS loot
++            // properties. AosAttributes answers on a T2A shard now (patch
++            // 0012), where the only writer is a GM by hand, so both handlers
++            // are registered here too. With no property set they fall back to
++            // their own rates: 10s a hit instead of the 11s default, and 5s a
++            // stamina point instead of 7s.
++            Mobile.StamRegenRateHandler = Mobile_StamRegenRate;
++            Mobile.HitsRegenRateHandler = Mobile_HitsRegenRate;
+         }
+ 
+         private static void CheckBonusSkill(Mobile m, int cur, int max, SkillName skill)
+@@ -214,7 +218,19 @@ private static TimeSpan Mobile_ManaRegenRate(Mobile from)
+                     rate *= 0.5;
+                 }
+ 
+-                rate = Math.Clamp(rate, 0.5, 7.0);
++                // Mana regeneration from items used to be an AOS-only reading
++                // on this branch, which is the only branch a T2A shard runs, so
++                // the property never counted. Each point now takes a quarter
++                // off the wait between regenerations, and the floor drops from
++                // 0.5s to 0.1s only when the property is actually there.
++                var regenMana = AosAttributes.GetValue(from, AosAttribute.RegenMana);
++
++                if (regenMana > 0)
++                {
++                    rate /= 1.0 + regenMana * 0.25;
++                }
++
++                rate = Math.Clamp(rate, regenMana > 0 ? 0.1 : 0.5, 7.0);
+             }
+ 
+             return TimeSpan.FromSeconds(rate);

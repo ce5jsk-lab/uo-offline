@@ -1,0 +1,99 @@
+diff --git a/Projects/UOContent/Spells/Base/Spell.cs b/Projects/UOContent/Spells/Base/Spell.cs
+index d3f6665..668fee0 100644
+--- a/Projects/UOContent/Spells/Base/Spell.cs
++++ b/Projects/UOContent/Spells/Base/Spell.cs
+@@ -16,7 +16,6 @@ namespace Server.Spells
+ {
+     public abstract class Spell : ISpell
+     {
+-        private static readonly TimeSpan NextSpellDelay = TimeSpan.FromSeconds(0.75);
+         private static readonly TimeSpan AnimateDelay = TimeSpan.FromSeconds(1.5);
+         // In reality, it's ANY delayed Damage spell Post-AoS that can't stack, but, only
+         // Expo & Magic Arrow have enough delay and a short enough cast time to bring up
+@@ -300,6 +299,20 @@ public virtual double GetDamageScalar(Mobile target)
+                 // magery damage bonus, -25% at 0 skill, +0% at 100 skill, +5% at 120 skill
+                 scalar += (Caster.Skills[CastSkill].Value - 100.0) / 400.0;
+ 
++                // Spell Damage Increase used to be an AOS-only reading: on T2A
++                // GetNewAosDamage, which is where this property is counted on
++                // an AOS shard, is never called - the T2A spells roll their
++                // dice and multiply by this scalar instead. AosAttributes
++                // answers on T2A now (patch 0012), so the property is read here
++                // and nowhere else on this path; the AOS path adds it once, in
++                // GetNewAosDamage, and never enters this branch.
++                var sdiBonus = AosAttributes.GetValue(Caster, AosAttribute.SpellDamage);
++
++                if (sdiBonus > 0)
++                {
++                    scalar *= 1.0 + sdiBonus / 100.0;
++                }
++
+                 if (!target.Player && !target.Body.IsHuman /*&& !Core.AOS*/)
+                 {
+                     scalar *= 2.0; // Double magery damage to monsters/animals if not AOS
+@@ -639,16 +652,16 @@ public virtual int ScaleMana(int mana)
+                 scalar = 1.0;
+             }
+ 
+-            // Lower Mana Cost = 40%
++            // Lower Mana Cost, uncapped: an AOS shard stops the property at
++            // 40% and this line carried that cap into T2A as well. A T2A world
++            // only sees the property where a GM put it there by hand, so the
++            // cap comes off and 100% or more simply makes the spell free. The
++            // floor keeps a negative cost from turning into mana returned.
+             var lmc = AosAttributes.GetValue(Caster, AosAttribute.LowerManaCost);
+-            if (lmc > 40)
+-            {
+-                lmc = 40;
+-            }
+ 
+             scalar -= (double)lmc / 100;
+ 
+-            return (int)(mana * scalar);
++            return Math.Max(0, (int)(mana * scalar));
+         }
+ 
+         public virtual TimeSpan GetDisturbRecovery()
+@@ -668,11 +681,11 @@ public virtual TimeSpan GetDisturbRecovery()
+ 
+         public virtual TimeSpan GetCastRecovery()
+         {
+-            if (!Core.AOS)
+-            {
+-                return NextSpellDelay;
+-            }
+-
++            // A T2A shard used to return a flat 0.75s here and never read Cast
++            // Recovery, so the property did nothing. The AOS formula
++            // below takes 0.25s off its 1.5s base per point and stops at
++            // CastRecoveryMinimum, so Cast Recovery 3 is the old 0.75s pace and
++            // anything above it keeps getting faster.
+             var fcr = AosAttributes.GetValue(Caster, AosAttribute.CastRecovery) -
+                       ThunderstormSpell.GetCastRecoveryMalus(Caster);
+ 
+@@ -695,19 +708,12 @@ public virtual TimeSpan GetCastDelay()
+                 return Core.ML ? CastDelayBase : TimeSpan.Zero; // TODO: Should FC apply to wands?
+             }
+ 
+-            // Faster casting cap of 2 (if not using the protection spell)
+-            // Faster casting cap of 0 (if using the protection spell)
+-            // Paladin spells are subject to a faster casting cap of 4
+-            // Paladins with magery of 70.0 or above are subject to a faster casting cap of 2
+-            var fcMax = 4;
+-
+-            if (CastSkill is SkillName.Magery or SkillName.Necromancy ||
+-                CastSkill == SkillName.Chivalry && Caster.Skills.Magery.Value >= 70.0)
+-            {
+-                fcMax = 2;
+-            }
+-
+-            var fc = Math.Min(AosAttributes.GetValue(Caster, AosAttribute.CastSpeed), fcMax);
++            // The Faster Casting caps (2 for magery and necromancy, 4 for the
++            // rest, 0 under Protection) are gone: a T2A shard only has the
++            // property where a GM set it by hand, and the caster asked for the
++            // ceiling removed. CastDelayMinimum still floors the result at
++            // 0.25s, so no amount of Faster Casting takes a cast below that.
++            var fc = AosAttributes.GetValue(Caster, AosAttribute.CastSpeed);
+ 
+             if (ProtectionSpell.Registry.ContainsKey(Caster))
+             {
