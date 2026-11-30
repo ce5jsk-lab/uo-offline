@@ -1,11 +1,14 @@
 // =========================================================================
-// HomeVisitBehavior — an owner at its own house.
+// HomeVisitBehavior — an owner at its own house, or a friend visiting.
 //
-// The bot walks up to the front door, lets itself in with its key (the
-// door's own Use: the key in the pack is what opens it), puts spare loot
-// in its chest, and stays a while, moving about now and then. Near the end
-// of its session it stays until it logs out, so it logs out inside and
-// comes back there next time. Otherwise it lets itself out and travels on.
+// The bot walks up to the front door, lets itself in (the door's own Use: the
+// key in the pack is what opens it, and a bot the house lists as a friend or
+// co-owner may swing it open), puts spare loot and coin in a chest it may use,
+// and stays a while, moving about now and then. In its OWN house near the end
+// of its session it stays until it logs out, so it logs out inside and comes
+// back there next time. A visitor never does that — it puts its things away
+// and leaves, so nobody logs back in inside somebody else's front room.
+// Otherwise it lets itself out and travels on.
 // =========================================================================
 
 using System;
@@ -125,10 +128,17 @@ namespace Server.CustomBots
                     else if (++_tries > 10)
                     {
                         // Locked out (no key) or something in the doorway.
+                        if (!_house.IsOwner(bot))
+                        {
+                            Console.WriteLine($"[homes] {bot.Name} could not get into the house at {_house.Location}");
+                        }
                         Leave(bot);
                     }
                     else
                     {
+                        // A bot the house lists may open its door; its own
+                        // key opens it anyway.
+                        BotHomes.OpenDoorForFriend(bot, _house);
                         bot.Move(_dirIn);
                     }
                     break;
@@ -152,7 +162,8 @@ namespace Server.CustomBots
                 case State.Exiting:
                     if (!_house.IsInside(bot) && !OnDoorTile(bot))
                     {
-                        Console.WriteLine($"[homes] {bot.Name} locked up and left home");
+                        Console.WriteLine($"[homes] {bot.Name} " +
+                            (_house.IsOwner(bot) ? "locked up and left home" : "left the shared house"));
                         Leave(bot);
                     }
                     else if (++_tries > 8)
@@ -172,22 +183,31 @@ namespace Server.CustomBots
 
         private void StartStay(PlayerBot bot)
         {
-            // Coming home keeps the house from decaying.
+            // Coming home (or visiting) keeps the house from decaying, as
+            // opening the door does for a player.
             _house.RefreshDecay();
+            bool own = _house.IsOwner(bot);
             int stashed = BotHomes.StashLoot(bot, _house);
-            Console.WriteLine($"[homes] {bot.Name} is home" +
+            Console.WriteLine($"[homes] {bot.Name} is " + (own ? "home" : "visiting a shared house") +
                 (stashed > 0 ? $", stashed {stashed} item(s)" : ""));
 
-            // A shop in the house: takings, wages, restock.
-            BotVendorHouses.OnOwnerHome(bot, _house);
+            if (own)
+            {
+                // A shop in the house: takings, wages, restock. Nothing of
+                // this belongs to a visitor, and it returns on its own for a
+                // house whose vendor is somebody else's.
+                BotVendorHouses.OnOwnerHome(bot, _house);
+            }
 
-            // Near the end of the session: stay until the session manager
-            // logs it out in here.
+            // Near the end of the session: an owner stays until the session
+            // manager logs it out in here. A visitor does not — it puts its
+            // things away, looks around briefly and goes.
             bool late = bot.SessionEndsAt != DateTime.MinValue &&
                 bot.SessionEndsAt - Core.Now < TimeSpan.FromMinutes(20);
-            _stayUntil = Core.Now + (late
-                ? TimeSpan.FromMinutes(30)
-                : TimeSpan.FromSeconds(Utility.RandomMinMax(180, 600)));
+            TimeSpan stay = own
+                ? late ? TimeSpan.FromMinutes(30) : TimeSpan.FromSeconds(Utility.RandomMinMax(180, 600))
+                : TimeSpan.FromSeconds(Utility.RandomMinMax(60, 180));
+            _stayUntil = Core.Now + stay;
             _nextMove = Core.Now + TimeSpan.FromSeconds(Utility.RandomMinMax(20, 60));
             _walkGoal = Point3D.Zero;
         }
