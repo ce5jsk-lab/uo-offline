@@ -41,6 +41,24 @@
 // outright (HTTP 400 "does not support thinking") is asked once more without
 // it and remembered for the rest of the session.
 //
+// The prompt is a character sheet AND a body: BuildSystemPrompt reads the
+// bot's own hit points, what is actually on it (how much gear, whether its
+// hands are free, whether it is standing there naked after a death) and how
+// recently it dropped, and says so in the first person. A model that does
+// not know it is bleeding answers "how are you" like a stranger reading a
+// sheet; a model told "HP 8/88, badly hurt, hands empty" answers like the
+// person who is bleeding, and cannot promise gear that is lying on a corpse.
+// Every answer is Korean, first person, 반말 — that is the rule with the
+// most force in the prompt (see the 말할 때 반드시 지켜라 block).
+//
+// Whose line it is to answer: the fixed keyword replies in
+// BotSpeechResponder and BotGuildChat are the FALLBACK now, not the gate.
+// Anything a player actually says to a bot — a Korean "뭐해", a statement
+// with no question mark, a sentence that happens to start with 안녕 — is
+// offered to the model first; what still goes first is what DOES something
+// (a trade, a party invite, a shop price). With Ollama off, not one line of
+// that changes: the keyword replies answer exactly as they did in 1999.
+//
 //   [OllamaChat           — status: on/off, endpoint, model, counters
 //   [OllamaChat on|off    — toggle at runtime (this session only)
 //   [OllamaChat reload    — re-read config.json, no restart
@@ -61,6 +79,7 @@ using System.Threading.Tasks;
 using Server;
 using Server.Commands;
 using Server.Guilds;
+using Server.Items;
 using Server.Mobiles;
 
 namespace Server.CustomBots
@@ -101,7 +120,7 @@ namespace Server.CustomBots
         private static string _model = DefaultModel;
         private static int _timeoutSeconds = 15;
         private static int _range = 10;
-        private static double _minSecondsPerBot = 10.0;
+        private static double _minSecondsPerBot = 3.0;
         private static int _maxConcurrent = 2;
         private static double _minSecondsBetweenCalls = 1.5;
         private static int _maxCallsPerMinute = 12;
@@ -115,8 +134,21 @@ namespace Server.CustomBots
         // Guild chat: the elder answers at most once per utterance, and then
         // stays quiet for this long so the channel never turns into a wall
         // of bot text. guildSageName pins the sage to one bot by name.
-        private static double _guildChatCooldownSeconds = 20.0;
+        private static double _guildChatCooldownSeconds = 5.0;
         private static string _guildSageName = "";
+
+        // How long a bot stays quiet after taking one line, once the model
+        // has it. A conversation is a rhythm: the reply lands, and the next
+        // line follows while the player is still standing there. Ten or
+        // fifteen seconds of silence reads as a bot that stopped listening,
+        // so a taken line buys three to five seconds of quiet — enough to
+        // stop a room answering in chorus, short enough to keep going.
+        private const double TalkCooldownMin = 3.0;
+        private const double TalkCooldownMax = 5.0;
+
+        // A guildmate's floor, under the per-bot setting: you answer a
+        // friend across the bank repeatedly, not once a dungeon room.
+        private const double GuildTalkCooldownMin = 2.0;
 
         private static string _configPath;
         private static string _guidePath;
@@ -262,7 +294,7 @@ namespace Server.CustomBots
             _maxReplyChars = Math.Clamp(_maxReplyChars, 40, 500);
             _temperature = Math.Clamp(_temperature, 0.0, 2.0);
             _numPredict = Math.Clamp(_numPredict, 16, 512);
-            _guildChatCooldownSeconds = Math.Clamp(_guildChatCooldownSeconds, 5, 600);
+            _guildChatCooldownSeconds = Math.Clamp(_guildChatCooldownSeconds, 2, 600);
             if (_guildSageName.Length > 24)
             {
                 _guildSageName = _guildSageName[..24];
@@ -370,7 +402,7 @@ namespace Server.CustomBots
             _model = DefaultModel;
             _timeoutSeconds = 15;
             _range = 10;
-            _minSecondsPerBot = 10.0;
+            _minSecondsPerBot = 3.0;
             _maxConcurrent = 2;
             _minSecondsBetweenCalls = 1.5;
             _maxCallsPerMinute = 12;
@@ -380,7 +412,7 @@ namespace Server.CustomBots
             _think = false;
             _keepAlive = "10m";
             _logToConsole = true;
-            _guildChatCooldownSeconds = 20.0;
+            _guildChatCooldownSeconds = 5.0;
             _guildSageName = "";
         }
 
@@ -455,10 +487,10 @@ namespace Server.CustomBots
 
             // Claim before going async so a second bot doesn't also answer,
             // and so the canned guard covers the seconds the model takes.
+            // The guard is a conversation pause, not a silence: 3–5 seconds,
+            // the time it takes to read the answer and type the next line.
             BotSpeechResponder.Claim(speaker, lower);
-            BotSpeechResponder.SetCooldown(bot, guildmate
-                ? TimeSpan.FromSeconds(4.0 + Utility.RandomDouble() * 3.0)
-                : TimeSpan.FromSeconds(8.0 + Utility.RandomDouble() * 6.0));
+            BotSpeechResponder.SetCooldown(bot, TalkCooldown());
 
             _asked++;
             _ = AskAsync(bot, speaker, speech.Trim(), system, turns,
@@ -466,23 +498,31 @@ namespace Server.CustomBots
             return true;
         }
 
+        // The pause after a taken line: three to five seconds, so the same
+        // player can carry the conversation on instead of talking at a wall.
+        private static TimeSpan TalkCooldown() =>
+            TimeSpan.FromSeconds(
+                TalkCooldownMin + Utility.RandomDouble() * (TalkCooldownMax - TalkCooldownMin));
+
         // -------------------------------------------------------------------
         // BeyondShortGreeting — how much has to follow a hello before the
         // model is worth waking for.
         //
-        // English gets a character count because a 1999 hello was typed
-        // out long ("hi m8 hows it going then"). Korean packs the same
-        // meaning into a fraction of the characters — "여기서 뭐해?" is
-        // seven and a complete question — so a threshold tuned for English
-        // would answer every Korean sentence with a canned "hi" and never
-        // send one to the model. Korean is judged by the line instead: a
-        // hello, or a hello plus one of its polite endings, and nothing
-        // more. See BotKorean.BeyondGreeting.
+        // English gets a short character count for the same job because a
+        // 1999 hello was typed out long ("hi m8 hows it going then"). Korean
+        // packs the same meaning into a fraction of the characters — "여기서
+        // 뭐해?" is seven and a complete question — so a threshold tuned for
+        // English would answer every Korean sentence with a canned "hi" and
+        // never send one to the model. Korean is judged by the line instead:
+        // a hello, or a hello plus one of its polite endings, and nothing
+        // more. See BotKorean.BeyondGreeting. Twelve characters for English:
+        // "hello there" is still a hello, "hi, what are you selling" is a
+        // sentence with a hello stuck on the front.
         // -------------------------------------------------------------------
         public static bool BeyondShortGreeting(string lower) =>
             BotKorean.HasHangul(lower)
                 ? BotKorean.BeyondGreeting(lower)
-                : lower.Length > 24;
+                : lower.Length > 12;
 
         // -------------------------------------------------------------------
         // TakeSlot — every reason to refuse is counted, so [OllamaChat can
@@ -501,9 +541,9 @@ namespace Server.CustomBots
             }
 
             // A guildmate's cooldown is shorter: you answer a friend across
-            // the bank repeatedly, not once every ten seconds.
+            // the bank repeatedly, not once every few seconds.
             var perBot = guildmate
-                ? Math.Max(3.0, _minSecondsPerBot * GuildCoolDownShare)
+                ? Math.Max(GuildTalkCooldownMin, _minSecondsPerBot * GuildCoolDownShare)
                 : _minSecondsPerBot;
 
             if (_lastAskAt.TryGetValue(serial, out var last) &&
@@ -1158,7 +1198,8 @@ namespace Server.CustomBots
 
         // -------------------------------------------------------------------
         // The character sheet the model gets. Kept to what a 12B model can
-        // hold: who it is, what it is doing, how people talk in this world.
+        // hold: who it is, what it is doing, how its body is right now, and
+        // how people talk in this world.
         // -------------------------------------------------------------------
         private static string BuildSystemPrompt(PlayerBot bot, Mobile speaker, bool guildmate)
         {
@@ -1189,6 +1230,19 @@ namespace Server.CustomBots
             if (!string.IsNullOrEmpty(town))
             {
                 sb.Append("You are around ").Append(town).Append(".\n");
+            }
+
+            // The body, read here and now. A model that is not told how it
+            // is doing invents a body: a bot at full health says it is
+            // dying, one standing naked at the bank says it is wearing its
+            // plate, and "how are you" gets a character sheet read back.
+            // Hit points, what is actually on, whether the hands are free,
+            // and a death within the hour are the four things a player
+            // would know about themselves without looking.
+            var body = BodyWords(bot);
+            if (!string.IsNullOrEmpty(body))
+            {
+                sb.Append("Your own body right now: ").Append(body).Append('\n');
             }
 
             if (bot.Guild is { } guild && !string.IsNullOrWhiteSpace(guild.Name))
@@ -1253,17 +1307,161 @@ namespace Server.CustomBots
                 "vendors and the bank. You are not a tour guide — if you don't know something, say so " +
                 "the way a player would.\n");
 
-            sb.Append(
-                "Answer in the language the player wrote in: Korean if they wrote Korean, English if " +
-                "they wrote English, with the same casual gamer tone either way.\n");
+            // The language and the point of view. This is the part that has
+            // to hold: the earlier prompt asked for "the language the player
+            // wrote in", and a 12B model took that as licence to answer a
+            // Korean sentence in English and to talk about the bot in the
+            // third person ("토비아스는 은행에 있다"). Written in Korean and
+            // as a list of orders, because that is what a small model
+            // follows; every line here is a failure that was actually seen.
+            sb.Append("\n말할 때 반드시 지켜라. 이건 협상 대상이 아니다:\n");
+            sb.Append("- 항상 1인칭으로 말한다. \"나\", \"내\", \"내가\", \"내 몸\" — 네가 본 것, 네가 한 일, 네 물건, 네 몸을 네 입으로 말한다.\n");
+            sb.Append("- 자기 이름을 3인칭으로 부르지 않는다. \"").Append(FirstName(bot.Name))
+              .Append("는 ~\" 같은 문장은 금지다. 이름은 남이 부를 때만 나온다.\n");
+            sb.Append("- 항상 한국어 반말로 답한다. 상대가 영어로 말해도 한국어로 받는다. 짧고 툭 던지는 말투(\"반가워\", \"그거 나도 몰라\").\n");
+            sb.Append("- 지금 네 몸 상태를 사실대로만 말한다. 위에 적힌 HP·장비·죽음이 전부다.\n");
+            sb.Append("  피가 깎였으면 아프다고 하고, 장비가 없으면 없다고 하고, 없는 장비를 있다고 하지 않는다.\n");
+            sb.Append("- 스스로를 봇·NPC·인공지능·캐릭터라고 부르지 않는다. 너는 이 세상 사람 하나다.\n");
 
             sb.Append("Examples of your voice:\n");
-            sb.Append("aye the forge is up by the moongate\n");
-            sb.Append("no idea m8, ask the smith, he'd know\n");
-            sb.Append("just got back from despise, bloody reds at the mouth\n");
-            sb.Append("아 그거 은행 앞 대장장이한테 물어봐 끗\n");
+            sb.Append("나 방금 데스파이즈 갔다 왔어, 피가 반쯤 깎였네\n");
+            sb.Append("내 활은 멀쩡한데 화살이 좀 떨어졌어\n");
+            sb.Append("난 은행 앞이야, 뭐 사러 왔어?\n");
+            sb.Append("그거 나도 잘 몰라, 대장장이한테 물어봐\n");
 
             return sb.ToString();
+        }
+
+        // -------------------------------------------------------------------
+        // BodyWords — the bot's body in the words a player would use.
+        //
+        // Read on the world thread inside BuildSystemPrompt and copied into
+        // the prompt as text, so nothing here survives a world tick. Only
+        // what the bot itself would know without opening a paperdoll: hit
+        // points, how much gear is on, whether the hands are free, and a
+        // death in the last hour.
+        // -------------------------------------------------------------------
+        private static string BodyWords(PlayerBot bot)
+        {
+            var max = System.Math.Max(1, bot.HitsMax);
+            var hits = System.Math.Clamp(bot.Hits, 0, max);
+            var pct = (int)System.Math.Round(100.0 * hits / max);
+
+            var sb = new StringBuilder(240);
+            sb.Append("HP ").Append(hits).Append('/').Append(max)
+              .Append(" (").Append(pct).Append("%)");
+
+            if (pct <= 15)
+            {
+                sb.Append(", nearly dead and bleeding");
+            }
+            else if (pct <= 35)
+            {
+                sb.Append(", badly hurt");
+            }
+            else if (pct <= 70)
+            {
+                sb.Append(", hurt");
+            }
+            else
+            {
+                sb.Append(", unhurt");
+            }
+
+            // Equipment is what hangs straight off the mobile on a layer;
+            // the pack and everything in it hangs off the backpack and is
+            // carried, not worn.
+            var worn = 0;
+            foreach (var item in bot.Items)
+            {
+                if (item != null && !item.Deleted && item.Layer != Layer.Invalid)
+                {
+                    worn++;
+                }
+            }
+
+            var weapon = bot.FindItemOnLayer(Layer.TwoHanded) as BaseWeapon
+                         ?? bot.FindItemOnLayer(Layer.OneHanded) as BaseWeapon;
+            var shield = bot.FindItemOnLayer(Layer.TwoHanded) as BaseShield;
+
+            if (weapon != null)
+            {
+                sb.Append(", ").Append(ItemWords(weapon)).Append(" in your hands");
+                if (shield != null)
+                {
+                    sb.Append(" and ").Append(ItemWords(shield)).Append(" on your arm");
+                }
+            }
+            else if (shield != null)
+            {
+                sb.Append(", nothing in your weapon hand, ").Append(ItemWords(shield))
+                  .Append(" on your arm");
+            }
+            else
+            {
+                sb.Append(", your hands are empty");
+            }
+
+            var armour = worn - (weapon != null ? 1 : 0) - (shield != null ? 1 : 0);
+            if (armour >= 4)
+            {
+                sb.Append(", ").Append(armour).Append(" pieces of armour and clothes on");
+            }
+            else if (armour > 0)
+            {
+                sb.Append(", only ").Append(armour).Append(armour == 1 ? " piece" : " pieces")
+                  .Append(" of gear on");
+            }
+            else
+            {
+                // Nothing worn at all: this is the bot that just came back
+                // from a death, or lost a duel, and it is usually standing
+                // at the bank in what it was resurrected in.
+                sb.Append(", nothing else on you at all");
+            }
+
+            // A death in the last hour is still the first thing on the
+            // bot's mind: everything it owned is on a corpse somewhere.
+            if (bot.LastDeathAt != DateTime.MinValue)
+            {
+                var since = Core.Now - bot.LastDeathAt;
+                if (since >= TimeSpan.Zero && since < TimeSpan.FromMinutes(60))
+                {
+                    var minutes = (int)since.TotalMinutes;
+                    sb.Append(". You died ").Append(minutes < 1 ? "just now" : $"{minutes} minutes ago");
+                    if (bot.CorpseRunPending)
+                    {
+                        sb.Append(" and have not got your corpse back yet, so you own only what is on you");
+                    }
+                }
+            }
+
+            if (bot.RecentDeaths >= 2)
+            {
+                sb.Append(". You have died ").Append(bot.RecentDeaths).Append(" times in the last hour");
+            }
+
+            return sb.Append('.').ToString();
+        }
+
+        // The name of one item, the way a player would say it: the Shard's
+        // own name if it has one, otherwise the art's ("halberd", "plate
+        // chest"), otherwise the type. Lowercased for the prompt, where
+        // everything the bot says is lowercase anyway.
+        private static string ItemWords(Item item)
+        {
+            var name = item.Name;
+            if (string.IsNullOrWhiteSpace(name) && item.ItemID < TileData.ItemTable.Length)
+            {
+                name = TileData.ItemTable[item.ItemID].Name;
+            }
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                name = item.GetType().Name;
+            }
+
+            name = name.Trim().ToLowerInvariant();
+            return $"{Article(name)} {name}";
         }
 
         private static string ActivityWords(PlayerBot bot)
@@ -1556,43 +1754,145 @@ namespace Server.CustomBots
             return true;
         }
 
-        // Is this a line worth waking a 12B model for? A question always is;
-        // a sentence long enough to be one is too. "ㅋㅋ" and "렉" are not.
-        private static bool WorthAnswering(string lower)
+        // -------------------------------------------------------------------
+        // WorthAnswering — is this line a conversation, or just a noise the
+        // channel makes?
+        //
+        // The first cut of this insisted on a question mark or eight Korean
+        // syllables, which is a rule written for a wall of guild text and a
+        // bad rule for talking: "뭐해" (two syllables, a whole question),
+        // "던전 갔었어" (a statement worth an answer), "렉 걸린다" (something
+        // to complain about) all went unanswered while "ㅋㅋㅋㅋㅋㅋㅋㅋ" got
+        // through on length alone. So the test is now what it should have
+        // been: two letters of real content. A question mark still settles
+        // it on its own, in either language, and a line that is nothing but
+        // a laugh or an "ㅇㅇ" is still not worth waking a 12B model for.
+        //
+        // A bare hello is deliberately NOT worth it here: guild chat answers
+        // one with a canned hello instantly, and that is the right answer.
+        // A hello plus a sentence is a conversation, and comes through.
+        // -------------------------------------------------------------------
+        public static bool WorthAnswering(string lower)
         {
-            if (lower.Length == 0)
+            if (string.IsNullOrWhiteSpace(lower))
             {
                 return false;
             }
 
-            if (lower.Contains('?'))
+            var text = lower.Trim();
+
+            // Nothing but punctuation is not a line at all: "?", "...", ";;".
+            var packed = BotKorean.Pack(text);
+            if (packed.Length == 0)
+            {
+                return false;
+            }
+
+            // A question is a question, mark or no mark — "뭐?" is a whole
+            // question in one syllable, and one the model should answer.
+            if (text.Contains('?'))
             {
                 return true;
             }
 
-            if (BotKorean.HasHangul(lower))
+            // "안녕", "hi", "hey there" — the canned hello owns these.
+            if (IsOnlyGreeting(text))
             {
-                return BotKorean.Asks(lower) || BotKorean.Pack(lower).Length >= 8;
+                return false;
             }
 
-            return lower.Length >= 12 || LooksLikeQuestion(lower);
+            // Two characters of real content, then. One syllable with no
+            // question mark ("야", "렉") is somebody else's turn; Pack has
+            // already dropped the spaces and punctuation, so a run of them
+            // cannot make the count.
+            if (packed.Length < 2)
+            {
+                return false;
+            }
+
+            return !IsFiller(packed);
         }
 
-        private static readonly string[] QuestionStarts =
+        // A pure greeting: a hello, and nothing after it. Korean is judged by
+        // shape (BotKorean.BeyondGreeting), English by length, exactly as the
+        // local responder already judges it.
+        private static bool IsOnlyGreeting(string lower) =>
+            BotSpeechResponder.IsGreeting(lower) && !BeyondShortGreeting(lower);
+
+        // Laughter, agreement and the rest of what a channel says without
+        // saying anything. Matched against the packed line (lowercase, no
+        // spaces, no punctuation), so "ㅋㅋㅋ", "ㅋ ㅋ ㅋ" and "kekekeke" each
+        // arrive in one piece. Deliberately short: "good luck" and "nice one"
+        // are things people answer.
+        private static readonly string[] Filler =
         {
-            "who", "what", "where", "when", "why", "how", "anyone", "can",
-            "does", "do", "is", "are", "should", "which", "any",
+            // laughter / shorthand, Korean
+            "ㅋ", "ㅋㅋ", "ㅎ", "ㅎㅎ", "ㅠㅠ", "ㅜㅜ", "ㄳ", "ㅅㄱ", "ㅊㅋ", "ㅂㅂ",
+            "ㄴㄴ", "ㅇㅇ", "ㅇㅋ", "ㄱㄱ", "ㄱㅅ", "ㅁㅁ", "헐", "쿠쿠",
+            // yes / no / a shrug, Korean
+            "네", "예", "응", "웅", "어", "콜", "좋아", "좋아요", "그래", "그래요",
+            "맞아", "맞아요", "그렇지", "알겠어", "알겠습니다", "오케이", "오키", "패스",
+            // laughter / shorthand, English
+            "k", "kk", "lol", "lmao", "rofl", "lmfao", "haha", "hahaha", "heh",
+            "kek", "kekeke", "gg", "wp", "ggwp", "omg", "ty", "thx", "np", "brb", "afk",
+            // yes / no / a shrug, English
+            "ok", "okay", "yes", "yeah", "ya", "yep", "yup", "no", "nah", "sure",
+            "cool", "nice", "wow", "meh", "fine", "sup",
         };
 
-        private static bool LooksLikeQuestion(string lower)
+        private static bool IsFiller(string packed)
         {
-            foreach (var w in QuestionStarts)
+            foreach (var word in Filler)
             {
-                if (lower.StartsWith(w + " ", StringComparison.Ordinal))
+                if (packed == word)
                 {
                     return true;
                 }
             }
+
+            return IsLaughter(packed);
+        }
+
+        // Laughter repeats itself: ㅋㅋㅋㅋㅋㅋ, ㅎㅎㅎ, hahaha, kekeke, kkkk.
+        // The list above can only hold the lengths someone thought of, and
+        // the line that started this — eight ㅋ — is exactly the one that got
+        // through an eight-character rule. So a line that is one short sound
+        // said over and over is a laugh at any length.
+        private static readonly string[] LaughUnits =
+        {
+            "ㅋ", "ㅎ", "ㅠ", "ㅜ", "ha", "he", "ho", "hu", "hi", "ke", "lo", "kk",
+        };
+
+        private static bool IsLaughter(string packed)
+        {
+            if (packed.Length < 2)
+            {
+                return false;
+            }
+
+            for (var unit = 1; unit <= 3 && unit * 2 <= packed.Length; unit++)
+            {
+                var repeats = true;
+                for (var i = unit; i < packed.Length && repeats; i++)
+                {
+                    repeats = packed[i] == packed[i % unit];
+                }
+
+                if (!repeats)
+                {
+                    continue;
+                }
+
+                var head = packed[..unit];
+                foreach (var laugh in LaughUnits)
+                {
+                    if (head == laugh)
+                    {
+                        return true;
+                    }
+                }
+            }
+
             return false;
         }
 
@@ -1698,7 +1998,7 @@ namespace Server.CustomBots
 
             sb.Append("How you answer:\n");
             sb.Append("- One or two short sentences. It is a chat line, not a lecture.\n");
-            sb.Append("- In the language they used: casual Korean 반말 for Korean, plain English for English.\n");
+            sb.Append("- 항상 1인칭으로, 한국어 반말로 답한다. \"나\", \"내가\" — 자기 이름을 3인칭으로 부르지 않는다.\n");
             sb.Append("- The notes below are what you know. If they do not cover it, say what you ")
               .Append("remember and admit the doubt — never invent a skill, spell, dungeon, monster or place.\n");
             sb.Append("- This is 1999. No power scrolls, no necromancy, no paladins, no Trammel, ")
@@ -1994,7 +2294,7 @@ namespace Server.CustomBots
               "model": "gemma4:12b",
               "timeoutSeconds": 15,
               "range": 10,
-              "minSecondsPerBot": 10,
+              "minSecondsPerBot": 3,
               "maxConcurrentRequests": 2,
               "minSecondsBetweenCalls": 1.5,
               "maxCallsPerMinute": 12,
@@ -2004,7 +2304,7 @@ namespace Server.CustomBots
               "think": false,
               "keepAlive": "10m",
               "logToConsole": true,
-              "guildChatCooldownSeconds": 20,
+              "guildChatCooldownSeconds": 5,
               "guildSageName": ""
             }
 

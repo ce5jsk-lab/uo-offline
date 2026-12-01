@@ -22,12 +22,14 @@
 //     asked. If the player answers a bot's call, the player leads.
 //   - a hello gets a hello back.
 //
-// And one more voice, on the same channel: the guild's elder. Ordinary
-// guild talk that none of the canned branches above claims — a question
-// about a skill, a dungeon, where to train — goes to BotOllamaChat, which
-// lets exactly ONE bot (the same one every time) answer from the T2A note
-// in Data/OllamaChat/t2a-guide.txt. With Ollama off nothing changes: the
-// channel behaves exactly as it did before.
+// And one more voice, on the same channel: the guild's elder. Guild talk
+// that is real conversation — a question about a skill, a dungeon, where to
+// train, "뭐해", a sentence with no question mark in it — goes to
+// BotOllamaChat, which lets exactly ONE bot (the same one every time)
+// answer from the T2A note in Data/OllamaChat/t2a-guide.txt. The elder is
+// asked BEFORE the canned branches in this file: the fixed status lines and
+// canned hello below only answer when the model is off, busy or slow. With
+// Ollama off nothing changes: the channel behaves exactly as it did before.
 // =========================================================================
 
 using System;
@@ -218,12 +220,6 @@ namespace Server.CustomBots
                 return;
             }
 
-            if (MatchesAny(lower, DoingPhrases))
-            {
-                AnswerDoing(g, from);
-                return;
-            }
-
             // "yeah" to a bot's open call: the player leads instead.
             if (_openCallGuild == g && Core.Now - _openCallAt < OpenCallWindow &&
                 IsYes(lower))
@@ -235,17 +231,35 @@ namespace Server.CustomBots
                 return;
             }
 
+            // Real talk goes to the elder BEFORE the fixed channel lines.
+            //
+            // A rally call and a "yeah" to one are actions — somebody
+            // actually walks somewhere — so they stay above. What used to
+            // sit here as well was the canned conversation: "뭐해"/"어디야"
+            // got a fixed status line from a handful of guildmates, and any
+            // line that started with 안녕 got a canned hello, even when the
+            // elder was running and could answer the actual question. A
+            // channel where "어디 있어?" is answered with "사냥 중" reads as
+            // six bots reciting, which is the tell this whole layer exists
+            // to remove. So the elder is asked first now, and the canned
+            // lines are what a guild hears when the model is off, busy or
+            // out of reach — exactly what it heard before this change.
+            if (BotOllamaChat.TryGuildReply(g, from, e.Speech))
+            {
+                return;
+            }
+
+            if (MatchesAny(lower, DoingPhrases))
+            {
+                AnswerDoing(g, from);
+                return;
+            }
+
             if (IsGreeting(lower))
             {
                 AnswerGreeting(g, from);
                 return;
             }
-
-            // Ordinary guild talk that no canned branch claimed. The guild's
-            // elder takes it — one bot for the whole channel, with the T2A
-            // guide behind it. It answers only when the model is running;
-            // otherwise the line was going to get no answer anyway.
-            BotOllamaChat.TryGuildReply(g, from, e.Speech);
         }
 
         private static bool MatchesAny(string lower, string[] phrases)

@@ -10,6 +10,9 @@ bot says what it gets back. Everything else stays exactly as it was.
 
 - Trading, haggling, `WTS`/`WTB`, shop prices, party invites, `lfg`, guild group calls
   and every other system command are matched **before** the model is ever consulted.
+  Everything else is the model's first: a short `뭐해`, a statement with no question
+  mark, a sentence that happens to start with `안녕` — the canned lines below it only
+  answer when the model is off, busy or slow.
 - Only a real player's speech is sent. A bot talking to a bot never is.
 - If Ollama is off, not installed, out of memory or too slow, the bot falls back to
   the same canned line it would have used. Nothing breaks, nobody notices.
@@ -64,7 +67,7 @@ wrong:
 | `model` | `gemma4:12b` | any model you have pulled |
 | `timeoutSeconds` | `15` | give up and use the canned line after this |
 | `range` | `10` | how far away a bot will still answer |
-| `minSecondsPerBot` | `10` | per-bot cooldown, so one player cannot farm one bot |
+| `minSecondsPerBot` | `3` | per-bot cooldown, so one player cannot farm one bot |
 | `maxConcurrentRequests` | `2` | requests in flight at once |
 | `minSecondsBetweenCalls` | `1.5` | global spacing between requests |
 | `maxCallsPerMinute` | `12` | bank-full-of-players ceiling; past it you get shrugs |
@@ -74,7 +77,7 @@ wrong:
 | `think` | `false` | ask the model not to spend its budget on a reasoning trace |
 | `keepAlive` | `"10m"` | how long Ollama keeps the model in VRAM between lines |
 | `logToConsole` | `true` | the `[ollama]` lines |
-| `guildChatCooldownSeconds` | `20` | how long a guild goes quiet after its elder answers in guild chat |
+| `guildChatCooldownSeconds` | `5` | how long a guild goes quiet after its elder answers in guild chat |
 | `guildSageName` | `""` | pin the guild elder to the bot whose name contains this |
 
 Environment variables override the file for a one-off try:
@@ -118,7 +121,7 @@ bank:
 
 - it answers from 6 tiles further out (range 10 → 16), so it still hears you across
 the bank floor or a dungeon room;
-- its per-bot cooldown is shorter (10s → 4s), because you actually talk to the people
+- its per-bot cooldown is shorter (3s → 2s), because you actually talk to the people
 you play with;
 - it remembers **15 exchanges** instead of 4, for 45 minutes instead of 10, so a
 conversation picks up where it stopped;
@@ -131,19 +134,22 @@ matched before the model, and with Ollama off a guildmate shrugs exactly like be
 ## The guild's elder: one bot answers in guild chat
 
 Guild chat is a channel, and a shard with a hundred guild bots would answer one
-question with twenty lines. So ordinary guild talk — anything the canned branches
-do not claim (a hello, a group call, "what is everyone doing") — goes to the guild's
-owned elder:
+question with twenty lines. So guild talk that is real conversation — a question, a
+`뭐해`, a sentence nobody's keyword list was written for — goes to the guild's owned
+elder, before the fixed status lines and the canned hellos:
 
 - **exactly one bot answers**, and always the same one. `guildSageName` in
   `config.json` pins it; otherwise a bot named **Jerry** or **제리** is picked,
   otherwise the most senior **mage** (healer, bard, crafter after that), with the
   lowest serial settling a tie. Same guild, same sage, across restarts.
-- **once per utterance, then quiet**: `guildChatCooldownSeconds` (20s by default)
+- **once per utterance, then quiet**: `guildChatCooldownSeconds` (5s by default)
   after an answer, so the channel never becomes a wall of bot text. Other guilds
   have their own clock.
-- **noise is ignored**: "ㅋㅋ" and "렉" are too short to be worth a 12B model; a
-  question always is.
+- **noise is ignored**: a laugh (`ㅋㅋㅋ`, `hahaha`) or an agreement (`ㅇㅇ`, `ok`)
+  is not a conversation, and neither is a single character; two characters of real
+  content are, question mark or not. A bare `안녕` keeps its canned hello.
+- **a rally still wins**: `파티 구함`, and a "yeah" to a bot's call, are actions and
+  are handled before the elder is asked, because somebody actually walks.
 - **the answer comes from a note**: `Distribution/Data/OllamaChat/t2a-guide.txt`.
 
 ### t2a-guide.txt — what the elder knows
@@ -188,19 +194,21 @@ were the grandmaster mage you already have.
     PlayerBot.OnSpeech
       └─ BotSpeechResponder.Handle        (range, cooldowns, claims, AFK roles)
            ├─ shop / haggling / WTS / WTB / party / lfg / guild   ← unchanged, first
-           ├─ name, question, face-to-face talk
-           │    └─ BotOllamaChat.TryReply  ← new: claim, rate limits, build prompt
+           ├─ name, then REAL TALK
+           │    └─ BotOllamaChat.TryReply  ← claim, rate limits, build prompt
            │         └─ HTTP POST → Ollama  (off the world thread)
            │              └─ Core.LoopContext.Post → bot.Say  (back on the world thread)
-           └─ Reply("respond_name"/"respond_question"/...)  ← the fallback
+           └─ greeting / question / face-to-face  ← the fallback
+                └─ Reply("respond_name"/"respond_question"/...)
 
     DoSpeech(type = Guild)
       └─ BotGuildChat.OnSpeech           (delivers to the guild, blocks the echo)
-           ├─ group call / status / "yeah" / hello   ← unchanged, first
-           └─ ordinary talk
-                └─ BotOllamaChat.TryGuildReply   ← one sage, per-guild cooldown
-                     └─ HTTP POST → Ollama (guide in the system prompt)
-                          └─ Core.LoopContext.Post → BotGuildChat.SaySageLine
+           ├─ group call / "yeah"        ← actions, first
+           ├─ real talk
+           │    └─ BotOllamaChat.TryGuildReply   ← one sage, per-guild cooldown
+           │         └─ HTTP POST → Ollama (guide in the system prompt)
+           │              └─ Core.LoopContext.Post → BotGuildChat.SaySageLine
+           └─ status lines / hello       ← the fallback
 
 ModernUO runs the world on one thread, so the request is `async`, the prompt is built
 on the world thread before it goes out, and the answer comes back through
@@ -208,19 +216,30 @@ on the world thread before it goes out, and the answer comes back through
 Nothing touches a `Mobile` off the world thread. A request that lands after the bot has
 died, hidden, logged out or started fighting is dropped silently.
 
-The prompt is the bot's own character sheet: name, class, what it is doing right now
-(its behaviour and status line), the town it is in, its guild, its personality traits,
-and who is talking to it — plus the rules of the era (short, casual, lowercase, no
-asterisks, never mention being a bot) and one line telling it to answer in the
-language the player used.
+The prompt is the bot's own character sheet and its own body: name, class, what it is
+doing right now (its behaviour and status line), the town it is in, its guild, its
+personality traits, who is talking to it — plus **how it is doing this second**: hit
+points (`HP 62/88 (70%), hurt`), what is actually on it (weapon in hand, shield, pieces
+of armour, or nothing at all), and a death within the last hour with the corpse still
+out there. That is what stops a bot at full health from claiming it is dying, and a
+bot standing naked at the bank from offering to show you its plate.
+
+The talking rules are a list of orders in Korean: always first person (`나`, `내가` —
+never its own name in the third person), always Korean 반말 even when spoken to in
+English, and never a word about being a bot, an NPC or a model. The example lines in
+the prompt are Korean for the same reason.
 
 ## Korean
 
-Korean reaches this file through the same door as English, with one adjustment worth
-knowing: the "a hello is not worth the model" test is a character count for English
-(24) and a shape test for Korean, because `여기서 뭐해?` is seven characters and a
-complete question. A bare `안녕하세요` still gets the canned hello instantly;
-`안녕하세요 대장장이 어디예요` is a sentence and goes to the model. Everything else —
-trade, haggling, `WTS`/`WTB`, parties, guild chat — is matched before the model in
-Korean exactly as it is in English. The matching itself is described in
+Korean reaches this file through the same door as English, with two things worth
+knowing. First, the "a hello is not worth the model" test is a character count for
+English (12) and a shape test for Korean, because `여기서 뭐해?` is seven characters and
+a complete question. A bare `안녕하세요` still gets the canned hello instantly;
+`안녕하세요 대장장이 어디예요` is a sentence and goes to the model. Second, the length
+test that used to gate guild chat (a question mark, or eight syllables) is gone: two
+syllables of content are enough, so `뭐해`, `렉 걸린다` and `던전 갔었어` are all
+conversation now, while `ㅋㅋㅋㅋㅋㅋㅋㅋ` and `ㅇㅇ` are not. Trade, haggling,
+`WTS`/`WTB` and parties are still matched before the model in Korean exactly as they
+are in English; the guild channel now asks its elder before the canned lines. The
+matching itself is described in
 [KOREAN.md](KOREAN.md).

@@ -28,6 +28,12 @@
 // off or unreachable. Trading, haggling, WTB/WTS, parties and shop talk are
 // matched ABOVE that hand-off, so a system command never goes to a model.
 //
+// "First" is literal since the chat-first rework: any line that is real
+// talk — two letters of content, not a laugh — is offered to the model
+// before the greeting, question and face-to-face branches below, not after
+// them. Those branches only answer when the model is off, busy or slow, so
+// a player talking to a bot gets the model's answer instead of a keyword's.
+//
 // Korean is read by the same branches. It is typed differently — particles
 // welded to the word ("파티하자", "얼마예요"), a whole question in seven
 // characters — so the Korean keyword lists below are matched inside the
@@ -346,21 +352,38 @@ namespace Server.CustomBots
                 return; // someone already answered (or the room chose not to)
             }
 
+            // 5. Real talk, before any of the fixed lines below.
+            //
+            // The branches that follow are the 1999 surface — a hello gets
+            // "sup", a question gets a shrug, a name gets "yeah?" — and they
+            // used to decide first: a sentence that happened to start with
+            // 안녕, or that landed on a question mark, was answered from the
+            // canned corpus even with the model running and holding a real
+            // answer. So the model is asked HERE, ahead of all of them, for
+            // anything that is actually something said to this bot: two
+            // letters of content, in either language, a laugh or an "ㅇㅇ"
+            // excepted (BotOllamaChat.WorthAnswering).
+            //
+            // What still runs before the model is what DOES something
+            // rather than says something: a trade, a shop price, a party
+            // invite, an LFG recruit, a name called out. Those are above.
+            // And everything below is unchanged when the model is off, busy
+            // or slow — it is the same fallback it always was.
+            if (dist <= GreetRange && ClosestEligible(bot, speaker, dist) &&
+                BotOllamaChat.WorthAnswering(lower) &&
+                BotOllamaChat.TryReply(bot, speaker, e.Speech, lower, dist, "respond_what"))
+            {
+                return;
+            }
+
             if (dist <= GreetRange && IsGreeting(lower))
             {
                 if (ClosestEligible(bot, speaker, dist))
                 {
-                    // A plain "hi" gets an instant "hi" back. The model is
-                    // for the line that keeps going past the hello — "hey,
-                    // where's the forge from here?" BeyondShortGreeting
-                    // counts Korean in syllables, since the same question is
-                    // seven characters there.
-                    if (BotOllamaChat.BeyondShortGreeting(lower) &&
-                        BotOllamaChat.TryReply(bot, speaker, e.Speech, lower, dist, "respond_greet"))
-                    {
-                        return;
-                    }
-
+                    // A plain "hi" gets an instant "hi" back — the model
+                    // was asked above, and passed on a hello on purpose.
+                    // "hey, where's the forge from here?" never gets here:
+                    // it went to the model two dozen lines up.
                     Claim(speaker, lower);
                     // A bank "hi" going unanswered is period-accurate too.
                     if (Utility.RandomDouble() < 0.65)
@@ -375,14 +398,8 @@ namespace Server.CustomBots
             {
                 if (ClosestEligible(bot, speaker, dist))
                 {
-                    // An actual question is the whole point: it goes to the
-                    // model, and only shrugs if nothing comes back.
-                    if (BotOllamaChat.TryReply(
-                            bot, speaker, e.Speech, lower, dist, "respond_question"))
-                    {
-                        return;
-                    }
-
+                    // The model had its turn above; this is the shrug that
+                    // lands when Ollama is off or out of reach.
                     Claim(speaker, lower);
                     if (Utility.RandomDouble() < 0.75)
                     {
@@ -392,15 +409,10 @@ namespace Server.CustomBots
                 return;
             }
 
-            // 4. Said something else right in my face. Sometimes "what",
+            // 6. Said something else right in my face. Sometimes "what",
             // sometimes pointedly nothing — both are human.
             if (dist <= CloseRange && ClosestEligible(bot, speaker, dist))
             {
-                if (BotOllamaChat.TryReply(bot, speaker, e.Speech, lower, dist, "respond_what"))
-                {
-                    return;
-                }
-
                 Claim(speaker, lower);
                 if (Utility.RandomDouble() < 0.45)
                 {
@@ -542,7 +554,10 @@ namespace Server.CustomBots
             return false;
         }
 
-        private static bool IsGreeting(string lower)
+        // Internal, not private: BotOllamaChat asks this to tell a bare
+        // hello (which the canned reply owns) from a hello plus a sentence
+        // (which the model should answer).
+        internal static bool IsGreeting(string lower)
         {
             if (BotKorean.IsGreeting(lower))
             {
