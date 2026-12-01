@@ -233,7 +233,7 @@ the prompt are Korean for the same reason.
 
 Korean reaches this file through the same door as English, with two things worth
 knowing. First, the "a hello is not worth the model" test is a character count for
-English (24) and a shape test for Korean, because `여기서 뭐해?` is seven characters and
+English (12) and a shape test for Korean, because `여기서 뭐해?` is seven characters and
 a complete question. A bare `안녕하세요` still gets the canned hello instantly;
 `안녕하세요 대장장이 어디예요` is a sentence and goes to the model. Second, the length
 test that used to gate guild chat (a question mark, or eight syllables) is gone: two
