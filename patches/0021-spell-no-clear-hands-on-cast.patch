@@ -1,0 +1,20 @@
+diff --git a/Projects/UOContent/Spells/Base/Spell.cs b/Projects/UOContent/Spells/Base/Spell.cs
+index 668fee0..6036b85 100644
+--- a/Projects/UOContent/Spells/Base/Spell.cs
++++ b/Projects/UOContent/Spells/Base/Spell.cs
+@@ -51,7 +51,14 @@
+         public virtual SkillName DamageSkill => SkillName.EvalInt;
+ 
+         public virtual bool RevealOnCast => true;
+-        public virtual bool ClearHandsOnCast => true;
++        // Casting used to put the caster's weapon and shield away: ClearHands()
++        // runs from StartCast and again from OnCastComplete (the wand branch
++        // included) whenever this is true, so a fighter-mage had to re-arm
++        // after every spell. This shard keeps what you were holding, so the
++        // base answer is false. The spells that already overrode it - Ninjitsu,
++        // Chivalry, Bushido, Necromancy, Spellweaving and Fly - were false all
++        // along and are unaffected; nothing else depends on the flag.
++        public virtual bool ClearHandsOnCast => false;
+         public virtual bool ShowHandMovement => true;
+ 
+         public virtual bool DelayedDamage => false;
