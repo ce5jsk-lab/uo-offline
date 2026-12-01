@@ -1,0 +1,27 @@
+diff --git a/Projects/UOContent/Skills/SkillCheck.cs b/Projects/UOContent/Skills/SkillCheck.cs
+index f1865f0b..a64b8408 100644
+--- a/Projects/UOContent/Skills/SkillCheck.cs
++++ b/Projects/UOContent/Skills/SkillCheck.cs
+@@ -23,7 +23,11 @@ public static void Configure()
+         _statMax = ServerConfiguration.GetOrUpdateSetting("stats.statMax", Core.LBR ? 125 : 100);
+         _statGainChanceMultiplier = ServerConfiguration.GetOrUpdateSetting("stats.gainChanceMultiplier", 1.0);
+         _primaryStatGainChance = ServerConfiguration.GetSetting("stats.primaryStatGainChance", 0.75);
+-        _statGainDelay = ServerConfiguration.GetSetting("stats.gainDelay", TimeSpan.FromMinutes(Core.ML ? 0.05 : 10));
++        // One stat point per ten minutes was the T2A wait, and a fresh
++        // character needs ninety of them in each of three stats - the reason a
++        // T2A stat worked itself out over days. One minute here, and the switch
++        // is still there for anyone who wants the old pace: stats.gainDelay=00:10:00
++        _statGainDelay = ServerConfiguration.GetSetting("stats.gainDelay", TimeSpan.FromMinutes(Core.ML ? 0.05 : 1));
+         _petStatGainDelay = ServerConfiguration.GetSetting("stats.petGainDelay", TimeSpan.FromMinutes(5.0));
+ 
+         // Publish 45 - Preparation for UOKR
+@@ -135,7 +139,8 @@ public static bool CheckSkill(Mobile from, Skill skill, object amObj, double cha
+                 }
+             }
+ 
+-            // Gain one stat per 10 minutes, regardless of whether you gain in the skill
++            // Gain one stat per _statGainDelay (a minute by default, patch 0026),
++            // regardless of whether you gain in the skill
+             if (!_usePub45StatGain && success)
+             {
+                 LegacyGain(from, skill.Info);

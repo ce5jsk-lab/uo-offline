@@ -1,0 +1,63 @@
+diff --git a/Projects/UOContent/Items/Misc/Corpses/Corpse.cs b/Projects/UOContent/Items/Misc/Corpses/Corpse.cs
+index 04e9806c..02d80e3c 100644
+--- a/Projects/UOContent/Items/Misc/Corpses/Corpse.cs
++++ b/Projects/UOContent/Items/Misc/Corpses/Corpse.cs
+@@ -622,7 +622,15 @@ public static Container Mobile_CreateCorpseHandler(Mobile owner, List<Item> init
+         {
+             var item = initialContent[i];
+ 
+-            if (Core.AOS && owner.Player && item.Parent == owner.Backpack)
++            // A player's own belongings keep their pack slot on the corpse. On
++            // an AOS shard this was the quick-loot path: the corpse holds the
++            // item where it sat in the pack, remembers that spot, and opening
++            // your own corpse puts it back there. T2A used to re-drop every
++            // item at a random spot on the corpse with nothing remembered,
++            // which is why there was no self-loot to unlock. The same three
++            // pieces now run on T2A, and the rest of the mechanic (Open's
++            // checkSelfLoot branch, RestoreEquip) was never era-gated at all.
++            if (owner.Player && item.Parent == owner.Backpack)
+             {
+                 c.AddItem(item);
+             }
+@@ -631,7 +639,7 @@ public static Container Mobile_CreateCorpseHandler(Mobile owner, List<Item> init
+                 c.DropItem(item);
+             }
+ 
+-            if (owner.Player && Core.AOS)
++            if (owner.Player)
+             {
+                 c.SetRestoreInfo(item, item.Location);
+             }
+@@ -641,7 +649,7 @@ public static Container Mobile_CreateCorpseHandler(Mobile owner, List<Item> init
+         {
+             c.AssignInstancedLoot();
+         }
+-        else if (Core.AOS && owner is PlayerMobile pm)
++        else if (owner is PlayerMobile pm)
+         {
+             c.RestoreEquip = pm.EquipSnapshot;
+         }
+@@ -818,7 +826,10 @@ public override void GetContextMenuEntries(Mobile from, ref PooledRefList<Contex
+     {
+         base.GetContextMenuEntries(from, ref list);
+ 
+-        if (Core.AOS && _owner == from && from.Alive)
++        // "Open" on your own corpse - the quick-loot entry - is the same
++        // mechanic as double-clicking it (OnDoubleClick below), and works on
++        // T2A now (see the corpse-create comments above).
++        if (_owner == from && from.Alive)
+         {
+             list.Add(new OpenCorpseEntry());
+         }
+@@ -1054,7 +1065,10 @@ public virtual void Open(Mobile from, bool checkSelfLoot)
+ 
+     public override void OnDoubleClick(Mobile from)
+     {
+-        Open(from, Core.AOS);
++        // Double-clicking your own corpse gathers your belongings and re-arms
++        // what you were wearing. This was AOS-only; the mechanic below never
++        // needed AOS, only the era flag that turned it off.
++        Open(from, true);
+     }
+ 
+     public override bool CheckContentDisplay(Mobile from) => false;

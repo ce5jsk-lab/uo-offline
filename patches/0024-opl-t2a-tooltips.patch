@@ -1,0 +1,36 @@
+diff --git a/Projects/UOContent/Configuration/ExpansionConfiguration.cs b/Projects/UOContent/Configuration/ExpansionConfiguration.cs
+index 50fec1dc..b0d2736a 100644
+--- a/Projects/UOContent/Configuration/ExpansionConfiguration.cs
++++ b/Projects/UOContent/Configuration/ExpansionConfiguration.cs
+@@ -7,7 +7,17 @@ public static class ExpansionConfiguration
+     {
+         public static void Configure()
+         {
+-            ObjectPropertyList.Enabled = ServerConfiguration.GetSetting("opl.enable", Core.AOS);
++            // OPL is the tooltip the client draws when the mouse rests on an
++            // item or a mobile: the 0xD6 property list, announced by the 0xDC
++            // hash in Item/Mobile.SendInfoTo and asked for by the client when it
++            // has no text for that serial yet. Nothing in it is an AoS feature -
++            // the name, weight, hue and any properties an item adds are all read
++            // from the item itself - so the default is on for every era here.
++            // The client side is fine: ClassicUO asks for the list on hover with
++            // no version check (ObjectPropertiesListManager.Contains), and the
++            // shard runs UO data 7.0.23.1, so every cliloc the list uses is in
++            // the client's own cliloc files. opl.enable=false still turns it off.
++            ObjectPropertyList.Enabled = ServerConfiguration.GetSetting("opl.enable", true);
+             var visibleDamage = ServerConfiguration.GetSetting("visibleDamage", Core.AOS);
+             Mobile.VisibleDamageType = visibleDamage ? VisibleDamageType.Related : VisibleDamageType.None;
+             Mobile.GuildClickMessage = ServerConfiguration.GetSetting("guildClickMessage", !Core.AOS);
+@@ -21,6 +31,12 @@ public static void Configure()
+                 if (ObjectPropertyList.Enabled)
+                 {
+                     // single click for everything is overridden to check object property list
++                    // Deliberately left inside the AoS branch: this is not what
++                    // makes a tooltip appear, it only swaps the single-click
++                    // name for Mobile/Item.OnAosSingleClick. T2A keeps the
++                    // classic single click (the overrides in OnSingleClick still
++                    // print their own text) and gets the tooltip on hover with
++                    // OPL above.
+                     IncomingEntityPackets.SingleClickProps = true;
+                 }
+ 

@@ -1,0 +1,60 @@
+diff --git a/Projects/Server/Mobiles/Mobile.cs b/Projects/Server/Mobiles/Mobile.cs
+index fb028b9d..9d33735c 100644
+--- a/Projects/Server/Mobiles/Mobile.cs
++++ b/Projects/Server/Mobiles/Mobile.cs
+@@ -944,7 +944,12 @@ public int VirtualArmor
+ 
+     public static CreateCorpseHandler CreateCorpseHandler { get; set; }
+ 
+-    public virtual bool RetainPackLocsOnDeath => Core.AOS;
++    // AoS kept a dead player's pack in the order it was, T2A re-dropped every
++    // item at a random spot inside the pack. Insurance (patch 0023) needs the
++    // pack to be left alone: an insured item that is still in the pack when the
++    // player dies has to stay where it is, or the pack ends up shuffled every
++    // death.
++    public virtual bool RetainPackLocsOnDeath => true;
+ 
+     [CommandProperty(AccessLevel.GameMaster)]
+     public Container Corpse { get; set; }
+diff --git a/Projects/UOContent/Engines/Insurance/Insurance.cs b/Projects/UOContent/Engines/Insurance/Insurance.cs
+index 8ba3985e..09501fcc 100644
+--- a/Projects/UOContent/Engines/Insurance/Insurance.cs
++++ b/Projects/UOContent/Engines/Insurance/Insurance.cs
+@@ -16,7 +16,17 @@ public static class Insurance
+     public static void Configure()
+     {
+         // Legacy, but not expected to be used anymore in favor of the feature flag system
+-        ServerFeatureFlags.InsuranceEnabled = ServerConfiguration.GetSetting("insurance.enable", Core.AOS);
++        //
++        // Insurance arrived with AoS and the default followed the era, so on a
++        // T2A shard nothing could ever be insured: the self context menu had no
++        // entry, ToggleItemInsurance refused, and CheckItemInsuranceOnDeath
++        // answered false before it looked at the item. Nothing on the path
++        // below asks for AoS - the fee comes out of the bank box, the item
++        // keeps its pack slot through PlayerMobile's death-move overrides and
++        // Mobile.RetainPackLocsOnDeath, and the killer's reward is paid by
++        // CheckInsuranceOnDeath - so the default is on for every era. An admin
++        // who wants it gone keeps the switch: insurance.enable=false.
++        ServerFeatureFlags.InsuranceEnabled = ServerConfiguration.GetSetting("insurance.enable", true);
+     }
+ 
+     public static int GetInsuranceCost(Mobile from, Item item) => 600;
+diff --git a/Projects/UOContent/Mobiles/PlayerMobile.cs b/Projects/UOContent/Mobiles/PlayerMobile.cs
+index 83c0e4cc..6a4eef31 100644
+--- a/Projects/UOContent/Mobiles/PlayerMobile.cs
++++ b/Projects/UOContent/Mobiles/PlayerMobile.cs
+@@ -2409,8 +2409,12 @@ public override bool OnBeforeDeath()
+             DropHolding();
+ 
+             // During AOS+, insured/blessed items are moved out of their child containers and put directly into the backpack.
+-            // This fixes a "bug" where players put blessed items in nested bags and they were dropped on death
+-            if (Core.AOS && Backpack?.Deleted == false)
++            // This fixes a "bug" where players put blessed items in nested bags and they were dropped on death.
++            // It runs on T2A too now that items can be insured there (patch
++            // 0023): GetInventoryMoveResultFor only walks the top level of the
++            // pack, so a ring insured inside a pouch would come back out of it
++            // on death and end up in the corpse.
++            if (Backpack?.Deleted == false)
+             {
+                 using var queue = Backpack.EnumerateItems(true, FindItems_Callback);
+                 foreach (var item in queue)
